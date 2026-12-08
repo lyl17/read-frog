@@ -465,6 +465,19 @@ options:
       targetCode:
         title: 目标语言
         description: 网页译文使用的语言。
+    siyuan:
+      title: 思源生词保存位置
+      description: 设置词典生词的保存位置。API 令牌只保存在本浏览器，不会同步到云端。
+      endpoint: 思源 URL
+      apiToken: API Token
+      notebook: 笔记本
+      path: 保存路径
+      connect: 连接并读取笔记本
+      connecting: 正在连接…
+      connected: 已连接。选择笔记本并保存设置。
+      connectFailed: 连接失败，请确认思源正在运行且 API Token 正确。
+      save: 保存位置
+      saved: 思源保存位置已保存。
     extensionActivation:
       title: 扩展激活
       description: 在列表之外的所有网站运行，还是只在列表内的网站运行
@@ -1964,6 +1977,13 @@ action:
   customizeCustomAction: 定制“$1”动作
   customActionLayoutFallback: 此结果无法按版式显示，当前为简化显示。
   saveToNotebase: 保存到笔记库
+  saveToSiyuan: 保存到思源
+  saveToSiyuanSaving: 正在保存到思源…
+  saveToSiyuanCreated: 已保存到思源
+  saveToSiyuanMerged: 已将新例句合并到已有词条
+  saveToSiyuanAlreadySaved: 这个词和例句已经保存过了
+  saveToSiyuanFailed: 保存到思源失败，请检查连接设置
+  saveToSiyuanConfigure: 打开设置
   saveToNotebaseSaving: 保存中...
   saveToNotebaseSuccess: 已保存到笔记库
   saveToNotebaseFailed: 保存到笔记库失败

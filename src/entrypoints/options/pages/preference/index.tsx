@@ -5,6 +5,7 @@ import { BetaExperienceSection } from "./beta-experience"
 import { ConfigManagementSection } from "./config"
 import { ExtensionActivationSection } from "./extension-activation"
 import { ShortcutsSection } from "./shortcuts"
+import { SiyuanSection } from "./siyuan-section"
 import { TranslationLanguageSection } from "./translation-language"
 
 export function PreferencePage() {
@@ -19,6 +20,7 @@ export function PreferencePage() {
       <ExtensionActivationSection />
       <ShortcutsSection />
       <ConfigManagementSection />
+      <SiyuanSection />
       <BetaExperienceSection />
     </PageLayout>
   )

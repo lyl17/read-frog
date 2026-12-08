@@ -44,9 +44,21 @@ import type { PdfReadFailure } from "@/utils/pdf-reader-handoff/read-pdf"
 import type { PromptableProviderRef, SerializableProviderRef } from "@/utils/providers/provider-ref"
 import type { EdgeTTSVoice } from "@/utils/server/edge-tts/types"
 import type { SiteIntroId } from "@/utils/site-intro/registry"
+import type {
+  SiyuanConnection,
+  SiyuanNotebook,
+  SiyuanVocabularyEntry,
+} from "@/utils/siyuan/client"
 import { defineExtensionMessaging } from "@webext-core/messaging"
 
 interface ProtocolMap {
+  // The background keeps the local API token out of content-page code.
+  connectSiyuan: (
+    data: Pick<SiyuanConnection, "endpoint" | "apiToken">,
+  ) => Promise<SiyuanNotebook[]>
+  saveVocabularyToSiyuan: (
+    data: SiyuanVocabularyEntry,
+  ) => Promise<"created" | "merged" | "already_saved">
   // navigation
   openPage: (data: { url: string; active?: boolean }) => void
   openOptionsPage: (data?: { route?: `/${string}` }) => void

@@ -465,6 +465,19 @@ options:
       targetCode:
         title: Target language
         description: The language pages are translated into.
+    siyuan:
+      title: SiYuan vocabulary destination
+      description: Configure where Dictionary words are saved. The API token stays in this browser and is not cloud-synced.
+      endpoint: SiYuan URL
+      apiToken: API token
+      notebook: Notebook
+      path: Save path
+      connect: Connect and load notebooks
+      connecting: Connecting...
+      connected: Connected. Choose a notebook and save the settings.
+      connectFailed: Could not connect. Check that SiYuan is running and the API token is correct.
+      save: Save destination
+      saved: SiYuan destination saved.
     extensionActivation:
       title: Extension activation
       description: Whether Read Frog runs everywhere except the sites you list, or only on the sites you list
@@ -2101,6 +2114,13 @@ action:
   customizeCustomAction: Customize $1 action
   customActionLayoutFallback: This result can't be shown in its layout, so a simplified view is shown.
   saveToNotebase: Save to Notebase
+  saveToSiyuan: Save to SiYuan
+  saveToSiyuanSaving: Saving to SiYuan...
+  saveToSiyuanCreated: Saved to SiYuan
+  saveToSiyuanMerged: Added a new example to the existing word
+  saveToSiyuanAlreadySaved: This word and example are already saved
+  saveToSiyuanFailed: Couldn't save to SiYuan. Check its connection settings.
+  saveToSiyuanConfigure: Open settings
   saveToNotebaseSaving: Saving...
   saveToNotebaseSuccess: Saved to Notebase
   saveToNotebaseFailed: Failed to save to Notebase

@@ -1,6 +1,6 @@
 import "@/utils/zod-config"
 import type { Config, UiLanguage } from "@/types/config/config"
-import { browser, defineBackground } from "#imports"
+import { browser, defineBackground, storage } from "#imports"
 import { env } from "@/env"
 import { storageAdapter } from "@/utils/atoms/storage-adapter"
 import { getFreeTranslateProviderId } from "@/utils/config/free-translate-provider"
@@ -13,6 +13,12 @@ import { onMessage } from "@/utils/message"
 import { openOptionsPage } from "@/utils/navigation"
 import { SessionCacheGroupRegistry } from "@/utils/session-cache/session-cache-group-registry"
 import { isSidePanelEnabled } from "@/utils/side-panel"
+import {
+  listSiyuanNotebooks,
+  saveVocabularyToSiyuan,
+  SIYUAN_CONNECTION_STORAGE_KEY,
+} from "@/utils/siyuan/client"
+import type { SiyuanConnection } from "@/utils/siyuan/client"
 import { ensureRemoteSiteRulesLoaded } from "@/utils/site-rules/active"
 import { runAiSegmentSubtitles } from "./ai-segmentation"
 import { dispatchBackgroundStreamPort } from "./background-stream"
@@ -99,6 +105,17 @@ export default defineBackground({
 
     onMessage("getFreeTranslateProviderId", () => getFreeTranslateProviderId())
     onMessage("claimBuiltInAiAutoPrompt", () => claimBuiltInAiAutoPrompt())
+
+    onMessage("connectSiyuan", async (message) => await listSiyuanNotebooks(message.data))
+    onMessage("saveVocabularyToSiyuan", async (message) => {
+      const connection = await storage.getItem<SiyuanConnection>(
+        `local:${SIYUAN_CONNECTION_STORAGE_KEY}`,
+      )
+      if (!connection?.endpoint || !connection.apiToken || !connection.notebookId) {
+        throw new Error("Configure the SiYuan connection in Read Frog settings first")
+      }
+      return await saveVocabularyToSiyuan(connection, message.data)
+    })
 
     onMessage("openPage", async (message) => {
       const { url, active } = message.data
