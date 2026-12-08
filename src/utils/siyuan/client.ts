@@ -191,18 +191,23 @@ async function createVocabularyFlashcard(connection: SiyuanConnection, headingBl
   })
 }
 
-async function backfillVocabularyFlashcards(connection: SiyuanConnection, firstHeadingId: string) {
+async function backfillVocabularyFlashcards(
+  connection: SiyuanConnection,
+  currentHeadingId: string,
+) {
   const scope = sha256(
     `${normalizeEndpoint(connection.endpoint)}|${connection.notebookId}|${normalizeDocumentPath(connection.documentPath)}`,
   )
   const backfillKey: `local:${string}` = `local:readFrogSiyuanFlashcardsBackfilled:${scope}`
   if (await storage.getItem<boolean>(backfillKey)) {
-    await createVocabularyFlashcard(connection, firstHeadingId)
     return
   }
 
-  const headingIds = await findVocabularyHeadingIds(connection)
-  if (!headingIds.includes(firstHeadingId)) headingIds.unshift(firstHeadingId)
+  // The current word is carded separately before this legacy backfill. Keep
+  // older vocabulary from blocking the newly saved word's card creation.
+  const headingIds = (await findVocabularyHeadingIds(connection)).filter(
+    (id) => id !== currentHeadingId,
+  )
 
   // Keep individual kernel requests small; adding an existing card is idempotent.
   for (let index = 0; index < headingIds.length; index += 100) {
@@ -216,13 +221,25 @@ async function backfillVocabularyFlashcards(connection: SiyuanConnection, firstH
 
 async function createFlashcardForTerm(connection: SiyuanConnection, headingBlockId: string) {
   try {
-    await backfillVocabularyFlashcards(connection, headingBlockId)
-    return true
-  } catch {
-    // The note is already saved. A later save retries card creation, and the
-    // SiYuan API ignores a block that is already in the built-in deck.
+    // Make the requested word's card the primary operation. The legacy batch
+    // can contain stale or otherwise invalid blocks; that must not prevent a
+    // newly saved vocabulary item from being carded.
+    await createVocabularyFlashcard(connection, headingBlockId)
+  } catch (error) {
+    console.warn("[Read Frog] SiYuan flashcard creation failed", {
+      headingBlockId,
+      error,
+    })
     return false
   }
+
+  try {
+    await backfillVocabularyFlashcards(connection, headingBlockId)
+  } catch (error) {
+    // Legacy cards are best effort and can be retried on a later save.
+    console.warn("[Read Frog] SiYuan legacy flashcard backfill failed", { error })
+  }
+  return true
 }
 
 async function saveVocabularyToSiyuanInOrder(
