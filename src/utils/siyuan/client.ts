@@ -22,7 +22,10 @@ export interface SiyuanVocabularyEntry {
   partOfSpeech?: string
   definition?: string
   sentence?: string
+  sentenceTerm?: string
   sentenceTranslation?: string
+  memoryTips?: string
+  difficulty?: string
   sourceTitle?: string
   sourceUrl?: string
 }
@@ -88,28 +91,60 @@ function markdownEscape(value: string) {
     .replaceAll("\n", " ")
 }
 
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+function sentenceTermParts(sentenceTerm?: string) {
+  if (!sentenceTerm) return []
+  try {
+    const parsed: unknown = JSON.parse(sentenceTerm)
+    if (!Array.isArray(parsed)) return []
+    return parsed.flatMap((item) =>
+      typeof item === "object" &&
+      item !== null &&
+      "text" in item &&
+      typeof item.text === "string" &&
+      item.text.trim()
+        ? [item.text]
+        : [],
+    )
+  } catch {
+    return []
+  }
 }
 
-function exampleWithHighlightedTerm(sentence: string, term: string) {
-  const escapedSentence = markdownEscape(sentence)
-  if (!term.trim()) return escapedSentence
+function exampleWithHighlightedTerm(sentence: string, term: string, sentenceTerm?: string) {
+  const parts = sentenceTermParts(sentenceTerm)
+  const targets = parts.length > 0 ? parts : [term]
+  const lowerSentence = sentence.toLocaleLowerCase("en-US")
+  const spans: Array<{ start: number; end: number }> = []
+  let searchFrom = 0
 
-  const termPattern = escapeRegExp(term.trim()).replace(/\s+/g, "\\s+")
-  const match = new RegExp(termPattern, "iu").exec(sentence)
-  if (match?.index === undefined) return escapedSentence
+  for (const target of targets) {
+    const normalizedTarget = target.trim()
+    if (!normalizedTarget) continue
+    const index = lowerSentence.indexOf(normalizedTarget.toLocaleLowerCase("en-US"), searchFrom)
+    if (index < 0) continue
+    spans.push({ start: index, end: index + normalizedTarget.length })
+    searchFrom = index + normalizedTarget.length
+  }
 
-  const before = markdownEscape(sentence.slice(0, match.index))
-  const highlighted = markdownEscape(match[0])
-  const after = markdownEscape(sentence.slice(match.index + match[0].length))
-  return `${before}**${highlighted}**${after}`
+  if (spans.length === 0) return markdownEscape(sentence)
+
+  const lines: string[] = []
+  let cursor = 0
+  for (const span of spans) {
+    lines.push(markdownEscape(sentence.slice(cursor, span.start)))
+    lines.push(`**${markdownEscape(sentence.slice(span.start, span.end))}**`)
+    cursor = span.end
+  }
+  lines.push(markdownEscape(sentence.slice(cursor)))
+  return lines.join("")
 }
 
 function exampleBlock(entry: SiyuanVocabularyEntry) {
   const lines: string[] = []
   if (entry.sentence) {
-    lines.push(`> **例句**　${exampleWithHighlightedTerm(entry.sentence, entry.term)}`)
+    lines.push(
+      `> **例句**　${exampleWithHighlightedTerm(entry.sentence, entry.term, entry.sentenceTerm)}`,
+    )
   }
   if (entry.sentenceTranslation) {
     lines.push(`> *${markdownEscape(entry.sentenceTranslation)}*`)
@@ -145,17 +180,30 @@ function entryMarkdown(entry: SiyuanVocabularyEntry) {
   const lines = [`## ${markdownEscape(entry.term)}`]
   // Normalize both plain IPA and model output with repeated delimiters to /.../.
   const pronunciation = entry.phonetic ? normalizePhonetic(entry.phonetic) : null
-  const partOfSpeech = entry.partOfSpeech ? markdownEscape(entry.partOfSpeech) : null
-  if (pronunciation || partOfSpeech) {
-    lines.push(
-      [pronunciation, partOfSpeech ? `*${partOfSpeech}*` : null].filter(Boolean).join("　·　"),
-    )
+  const partOfSpeech = entry.partOfSpeech ? `*${markdownEscape(entry.partOfSpeech)}*` : null
+  const difficulty = entry.difficulty ? `CEFR ${markdownEscape(entry.difficulty)}` : null
+  const metadata = [pronunciation, partOfSpeech, difficulty].filter(Boolean)
+  if (metadata.length > 0) {
+    lines.push(metadata.join("　·　"))
   }
   if (entry.definition) {
     lines.push(`**释义**\n${markdownEscape(entry.definition)}`)
   }
   if (entry.sentence || entry.sentenceTranslation) {
     lines.push(`---\n\n${exampleBlock(entry)}`)
+  }
+  const sentenceTermPartsValue = sentenceTermParts(entry.sentenceTerm)
+  if (sentenceTermPartsValue.length > 0) {
+    lines.push(`**句中词形**　${markdownEscape(sentenceTermPartsValue.join(" · "))}`)
+  }
+  if (entry.memoryTips?.trim()) {
+    const tips = entry.memoryTips
+      .split(/\r?\n/u)
+      .map((tip) => tip.trim())
+      .filter(Boolean)
+      .slice(0, 3)
+      .map((tip) => `- ${markdownEscape(tip)}`)
+    if (tips.length > 0) lines.push(`**记忆技巧**\n${tips.join("\n")}`)
   }
   const source = sourceMarkdown(entry)
   if (source) lines.push(source)

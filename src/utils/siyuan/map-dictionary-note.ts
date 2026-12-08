@@ -24,23 +24,18 @@ export function mapDictionaryNoteToSiyuan(
   note: DictionaryNote,
   origin: NoteOriginInput | null,
 ): SiyuanVocabularyEntry {
-  const definitionField = action.outputSchema.find((field) =>
-    field.id.endsWith("dictionary-definition"),
-  )
-  const fallbackDefinition = action.outputSchema.find(
-    (field) => field.name !== definitionField?.name,
-  )
   const source = origin && "title" in origin ? origin : null
 
   return {
     term: fieldValue(action, note, "dictionary-term") ?? "",
     phonetic: fieldValue(action, note, "dictionary-phonetic"),
     partOfSpeech: fieldValue(action, note, "dictionary-part-of-speech"),
-    definition:
-      fieldValue(action, note, "dictionary-definition") ??
-      (fallbackDefinition ? fieldValue(action, note, fallbackDefinition.id) : undefined),
+    definition: fieldValue(action, note, "dictionary-definition"),
     sentence: fieldValue(action, note, "dictionary-context"),
+    sentenceTerm: fieldValue(action, note, "dictionary-context-term"),
     sentenceTranslation: fieldValue(action, note, "dictionary-context-translation"),
+    memoryTips: fieldValue(action, note, "dictionary-memory-tips"),
+    difficulty: fieldValue(action, note, "dictionary-difficulty"),
     sourceTitle: source?.title,
     sourceUrl: source && "url" in source ? source.url : undefined,
   }
