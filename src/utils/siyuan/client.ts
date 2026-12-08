@@ -106,6 +106,17 @@ function exampleWithHighlightedTerm(sentence: string, term: string) {
   return `${before}**${highlighted}**${after}`
 }
 
+function exampleBlock(entry: SiyuanVocabularyEntry) {
+  const lines: string[] = []
+  if (entry.sentence) {
+    lines.push(`> **例句**　${exampleWithHighlightedTerm(entry.sentence, entry.term)}`)
+  }
+  if (entry.sentenceTranslation) {
+    lines.push(`> *${markdownEscape(entry.sentenceTranslation)}*`)
+  }
+  return lines.join("\n>\n")
+}
+
 function sourceMarkdown(entry: SiyuanVocabularyEntry) {
   if (!entry.sourceTitle && !entry.sourceUrl) return null
 
@@ -128,14 +139,15 @@ function entryMarkdown(entry: SiyuanVocabularyEntry) {
   const pronunciation = entry.phonetic ? markdownEscape(entry.phonetic) : null
   const partOfSpeech = entry.partOfSpeech ? markdownEscape(entry.partOfSpeech) : null
   if (pronunciation || partOfSpeech) {
-    lines.push([pronunciation, partOfSpeech].filter(Boolean).join("  ·  "))
+    lines.push(
+      [pronunciation, partOfSpeech ? `*${partOfSpeech}*` : null].filter(Boolean).join("　·　"),
+    )
   }
-  if (entry.definition) lines.push(`**释义**  ${markdownEscape(entry.definition)}`)
-  if (entry.sentence) {
-    lines.push(`> ${exampleWithHighlightedTerm(entry.sentence, entry.term)}`)
+  if (entry.definition) {
+    lines.push(`**释义**\n${markdownEscape(entry.definition)}`)
   }
-  if (entry.sentenceTranslation) {
-    lines.push(`> *译文*  ${markdownEscape(entry.sentenceTranslation)}`)
+  if (entry.sentence || entry.sentenceTranslation) {
+    lines.push(`---\n\n${exampleBlock(entry)}`)
   }
   const source = sourceMarkdown(entry)
   if (source) lines.push(source)
@@ -143,16 +155,10 @@ function entryMarkdown(entry: SiyuanVocabularyEntry) {
 }
 
 function exampleMarkdown(entry: SiyuanVocabularyEntry) {
-  const lines: string[] = []
-  if (entry.sentence) {
-    lines.push(`> ${exampleWithHighlightedTerm(entry.sentence, entry.term)}`)
-  }
-  if (entry.sentenceTranslation) {
-    lines.push(`> *译文*  ${markdownEscape(entry.sentenceTranslation)}`)
-  }
+  const lines: string[] = ["---", exampleBlock(entry)]
   const source = sourceMarkdown(entry)
   if (source) lines.push(source)
-  return [`---`, ...lines].join("\n\n")
+  return lines.filter(Boolean).join("\n\n")
 }
 
 async function getVocabularyDocumentId(connection: SiyuanConnection) {
