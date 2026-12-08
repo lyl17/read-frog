@@ -117,6 +117,14 @@ function exampleBlock(entry: SiyuanVocabularyEntry) {
   return lines.join("\n>\n")
 }
 
+function normalizePhonetic(value: string) {
+  const phonetic = value
+    .trim()
+    .replace(/^\/+|\/+$/g, "")
+    .trim()
+  return phonetic ? `/${markdownEscape(phonetic)}/` : null
+}
+
 function sourceMarkdown(entry: SiyuanVocabularyEntry) {
   if (!entry.sourceTitle && !entry.sourceUrl) return null
 
@@ -135,8 +143,8 @@ function sourceMarkdown(entry: SiyuanVocabularyEntry) {
 
 function entryMarkdown(entry: SiyuanVocabularyEntry) {
   const lines = [`## ${markdownEscape(entry.term)}`]
-  // Dictionary output already includes IPA delimiters (for example /ˈword/).
-  const pronunciation = entry.phonetic ? markdownEscape(entry.phonetic) : null
+  // Normalize both plain IPA and model output with repeated delimiters to /.../.
+  const pronunciation = entry.phonetic ? normalizePhonetic(entry.phonetic) : null
   const partOfSpeech = entry.partOfSpeech ? markdownEscape(entry.partOfSpeech) : null
   if (pronunciation || partOfSpeech) {
     lines.push(
