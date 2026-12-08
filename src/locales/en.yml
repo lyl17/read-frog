@@ -2189,8 +2189,10 @@ action:
 noteSuggestion:
   title: You might want to save
   description: Choose which words to save to your Notebase and review anytime.
+  descriptionSiyuan: Choose words to save to SiYuan. Each saved word is added to your vocabulary and made into a flashcard.
   save: Save
   saved: Saved
+  savedToSiyuan: Saved to SiYuan and made flashcards
   staleSuggestion: This suggestion is out of date
   toggleLabel: Show note suggestions
 thinking:

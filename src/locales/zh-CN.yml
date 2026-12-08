@@ -2052,8 +2052,10 @@ action:
 noteSuggestion:
   title: 猜你想存
   description: 选择要存入笔记库的词，将来随时复习
+  descriptionSiyuan: 选择要保存到思源的词条，保存后会加入生词本并自动制成闪卡
   save: 保存
   saved: 已保存
+  savedToSiyuan: 已保存到思源并自动制卡
   staleSuggestion: 该建议已过期
   toggleLabel: 显示猜你想存
 thinking:

@@ -11,6 +11,10 @@ import { authClient } from "@/utils/auth/auth-client"
 import { i18n } from "@/utils/i18n"
 import { sendMessage } from "@/utils/message"
 import { sanitizeCustomActionNotebaseConnection } from "@/utils/notebase/connection"
+import {
+  isDictionaryNoteAction,
+  mapDictionaryNoteToSiyuan,
+} from "@/utils/siyuan/map-dictionary-note"
 import { cn } from "@/utils/styles/utils"
 import { useSaveToNotebase } from "./use-save-to-notebase"
 
@@ -35,9 +39,7 @@ export function SaveToNotebaseButton({
   onSave?: (outcome: SaveToNotebaseOutcome) => void
 }) {
   const [isSavingToSiyuan, setIsSavingToSiyuan] = useState(false)
-  const isDictionaryAction = action.outputSchema.some((field) =>
-    field.id.endsWith("dictionary-term"),
-  )
+  const isDictionaryAction = isDictionaryNoteAction(action)
   const connection = sanitizeCustomActionNotebaseConnection(
     action.notebaseConnection,
     action.outputSchema,
@@ -51,23 +53,11 @@ export function SaveToNotebaseButton({
     }
 
     if (isDictionaryAction) {
-      const fieldValue = (fieldIdSuffix: string) => {
-        const field = action.outputSchema.find((candidate) => candidate.id.endsWith(fieldIdSuffix))
-        const value = field ? result[field.name] : undefined
-        return typeof value === "string" ? value : ""
-      }
-      const origin = getNoteOrigin?.() as unknown as { title?: string; url?: string } | null
       setIsSavingToSiyuan(true)
-      void sendMessage("saveVocabularyToSiyuan", {
-        term: fieldValue("dictionary-term"),
-        phonetic: fieldValue("dictionary-phonetic"),
-        partOfSpeech: fieldValue("dictionary-part-of-speech"),
-        definition: fieldValue("dictionary-definition"),
-        sentence: fieldValue("dictionary-context"),
-        sentenceTranslation: fieldValue("dictionary-context-translation"),
-        sourceTitle: origin?.title,
-        sourceUrl: origin?.url,
-      })
+      void sendMessage(
+        "saveVocabularyToSiyuan",
+        mapDictionaryNoteToSiyuan(action, result, getNoteOrigin?.() ?? null),
+      )
         .then((outcome) => {
           if (outcome === "card_failed") {
             toastManager.add({ type: "error", title: i18n.t("action.saveToSiyuanCardFailed") })

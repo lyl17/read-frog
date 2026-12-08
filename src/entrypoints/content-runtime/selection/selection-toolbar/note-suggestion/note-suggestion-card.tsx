@@ -20,8 +20,13 @@ import { toastManager } from "@/components/ui/base-ui/toast"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { findSelectionToolbarAction } from "@/utils/custom-actions"
 import { i18n } from "@/utils/i18n"
+import { sendMessage } from "@/utils/message"
 import { trackNoteSuggestionEvent } from "@/utils/note-suggestion/analytics"
 import { getOutputSchemaFingerprint } from "@/utils/notebase/pending-save"
+import {
+  isDictionaryNoteAction,
+  mapDictionaryNoteToSiyuan,
+} from "@/utils/siyuan/map-dictionary-note"
 
 function formatNoteValue(value: string | number | null): string | null {
   if (value === null) {
@@ -87,6 +92,7 @@ export function NoteSuggestionCard({
   const { sessionKey, validated, actionSnapshot, firedAt, analyticsProvider } = suggestion
   const [selectionToolbar, setSelectionToolbar] = useAtom(configFieldsAtomMap.selectionToolbar)
   const { save, isSaving } = useSaveToNotebase()
+  const [isSavingToSiyuan, setIsSavingToSiyuan] = useState(false)
   const [saveState, setSaveState] = useState<"idle" | "saved" | "stale">("idle")
   // Save re-enables after a failed save or a dismissed dialog; a retry is not
   // another acceptance.
@@ -128,6 +134,9 @@ export function NoteSuggestionCard({
     ),
   ].map((field) => field.name)
   const selectedNotes = validated.notes.filter((_note, index) => selectedNoteIndexes.has(index))
+  const isDictionarySuggestion = actionSnapshot.outputSchema.some((field) =>
+    field.id.endsWith("dictionary-term"),
+  )
 
   const handleSave = async () => {
     const liveAction = findSelectionToolbarAction(selectionToolbar, actionSnapshot.id)
@@ -141,8 +150,8 @@ export function NoteSuggestionCard({
       return
     }
 
-    // Accepting is the click. Whether the notes reached the Notebase, possibly
-    // after a login round trip, is reported by note_save.
+    // Accepting is the click. Dictionary suggestions use the local SiYuan
+    // vocabulary destination; other note suggestions keep the Notebase flow.
     if (!acceptanceTrackedRef.current) {
       acceptanceTrackedRef.current = true
       trackNoteSuggestionEvent({
@@ -152,6 +161,39 @@ export function NoteSuggestionCard({
         provider: analyticsProvider,
       })
     }
+    if (isDictionaryNoteAction(liveAction)) {
+      setIsSavingToSiyuan(true)
+      try {
+        for (const note of selectedNotes) {
+          const outcome = await sendMessage(
+            "saveVocabularyToSiyuan",
+            mapDictionaryNoteToSiyuan(liveAction, note, noteOrigin),
+          )
+          if (outcome === "card_failed") {
+            toastManager.add({ type: "error", title: i18n.t("action.saveToSiyuanCardFailed") })
+            return
+          }
+        }
+        toastManager.add({ type: "success", title: i18n.t("noteSuggestion.savedToSiyuan") })
+        setSaveState("saved")
+      } catch {
+        const toastId = toastManager.add({
+          type: "error",
+          title: i18n.t("action.saveToSiyuanFailed"),
+          actionProps: {
+            children: i18n.t("action.saveToSiyuanConfigure"),
+            onClick: () => {
+              toastManager.close(toastId)
+              void sendMessage("openOptionsPage", { route: "/preference" })
+            },
+          },
+        })
+      } finally {
+        setIsSavingToSiyuan(false)
+      }
+      return
+    }
+
     const outcome = await save({
       action: liveAction,
       results: selectedNotes,
@@ -163,13 +205,20 @@ export function NoteSuggestionCard({
     }
   }
 
-  const isInteractionDisabled = isSaving || saveState !== "idle"
+  const isSavingNow = isDictionarySuggestion ? isSavingToSiyuan : isSaving
+  const isInteractionDisabled = isSavingNow || saveState !== "idle"
   const isButtonDisabled = isInteractionDisabled || selectedNotes.length === 0
-  const buttonLabel = isSaving
-    ? i18n.t("action.saveToNotebaseSaving")
+  const buttonLabel = isSavingNow
+    ? isDictionarySuggestion
+      ? i18n.t("action.saveToSiyuanSaving")
+      : i18n.t("action.saveToNotebaseSaving")
     : saveState === "saved"
-      ? i18n.t("noteSuggestion.saved")
-      : i18n.t("noteSuggestion.save")
+      ? isDictionarySuggestion
+        ? i18n.t("noteSuggestion.savedToSiyuan")
+        : i18n.t("noteSuggestion.saved")
+      : isDictionarySuggestion
+        ? i18n.t("action.saveToSiyuan")
+        : i18n.t("noteSuggestion.save")
 
   return (
     <div
@@ -200,7 +249,11 @@ export function NoteSuggestionCard({
           </Label>
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">{i18n.t("noteSuggestion.description")}</p>
+      <p className="text-xs text-muted-foreground">
+        {isDictionarySuggestion
+          ? i18n.t("noteSuggestion.descriptionSiyuan")
+          : i18n.t("noteSuggestion.description")}
+      </p>
       <div className="space-y-1">
         {validated.notes.map((note, index) => (
           <NoteRow
