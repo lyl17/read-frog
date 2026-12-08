@@ -88,24 +88,53 @@ function markdownEscape(value: string) {
     .replaceAll("\n", " ")
 }
 
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
+function exampleWithHighlightedTerm(sentence: string, term: string) {
+  const escapedSentence = markdownEscape(sentence)
+  if (!term.trim()) return escapedSentence
+
+  const termPattern = escapeRegExp(term.trim()).replace(/\s+/g, "\\s+")
+  const match = new RegExp(termPattern, "iu").exec(sentence)
+  if (match?.index === undefined) return escapedSentence
+
+  const before = markdownEscape(sentence.slice(0, match.index))
+  const highlighted = markdownEscape(match[0])
+  const after = markdownEscape(sentence.slice(match.index + match[0].length))
+  return `${before}**${highlighted}**${after}`
+}
+
 function sourceMarkdown(entry: SiyuanVocabularyEntry) {
   if (!entry.sourceTitle && !entry.sourceUrl) return null
 
   const title = markdownEscape(entry.sourceTitle || "查看原文")
-  if (!entry.sourceUrl) return `**来源:** ${title}`
+  if (!entry.sourceUrl) return `**来源** · ${title}`
 
   const url = entry.sourceUrl.trim().replaceAll(" ", "%20").replaceAll(">", "%3E")
-  return `**来源:** [${title}](<${url}>)`
+  let sourceLabel = "查看原文"
+  try {
+    sourceLabel = new URL(entry.sourceUrl).hostname.replace(/^www\./, "")
+  } catch {
+    // Keep the compact fallback label for non-standard source URLs.
+  }
+  return `[↗ ${markdownEscape(sourceLabel)}](<${url}>)`
 }
 
 function entryMarkdown(entry: SiyuanVocabularyEntry) {
   const lines = [`## ${markdownEscape(entry.term)}`]
-  if (entry.phonetic) lines.push(`**IPA:** ${markdownEscape(entry.phonetic)}`)
-  if (entry.partOfSpeech) lines.push(`**词性:** ${markdownEscape(entry.partOfSpeech)}`)
-  if (entry.definition) lines.push(`**释义:** ${markdownEscape(entry.definition)}`)
-  if (entry.sentence) lines.push(`**例句:** ${markdownEscape(entry.sentence)}`)
+  const pronunciation = entry.phonetic ? `/${markdownEscape(entry.phonetic)}/` : null
+  const partOfSpeech = entry.partOfSpeech ? markdownEscape(entry.partOfSpeech) : null
+  if (pronunciation || partOfSpeech) {
+    lines.push([pronunciation, partOfSpeech].filter(Boolean).join("  ·  "))
+  }
+  if (entry.definition) lines.push(`**释义**  ${markdownEscape(entry.definition)}`)
+  if (entry.sentence) {
+    lines.push(`> ${exampleWithHighlightedTerm(entry.sentence, entry.term)}`)
+  }
   if (entry.sentenceTranslation) {
-    lines.push(`**译文:** ${markdownEscape(entry.sentenceTranslation)}`)
+    lines.push(`> *译文*  ${markdownEscape(entry.sentenceTranslation)}`)
   }
   const source = sourceMarkdown(entry)
   if (source) lines.push(source)
@@ -114,13 +143,15 @@ function entryMarkdown(entry: SiyuanVocabularyEntry) {
 
 function exampleMarkdown(entry: SiyuanVocabularyEntry) {
   const lines: string[] = []
-  if (entry.sentence) lines.push(`**例句:** ${markdownEscape(entry.sentence)}`)
+  if (entry.sentence) {
+    lines.push(`> ${exampleWithHighlightedTerm(entry.sentence, entry.term)}`)
+  }
   if (entry.sentenceTranslation) {
-    lines.push(`**译文:** ${markdownEscape(entry.sentenceTranslation)}`)
+    lines.push(`> *译文*  ${markdownEscape(entry.sentenceTranslation)}`)
   }
   const source = sourceMarkdown(entry)
   if (source) lines.push(source)
-  return lines.join("\n\n")
+  return [`---`, ...lines].join("\n\n")
 }
 
 async function getVocabularyDocumentId(connection: SiyuanConnection) {
