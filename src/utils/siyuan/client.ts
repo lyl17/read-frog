@@ -230,6 +230,27 @@ async function tagTermBlocks(connection: SiyuanConnection, ids: string[], key: s
   )
 }
 
+async function repairExistingPhoneticFormatting(
+  connection: SiyuanConnection,
+  blocks: Array<{ id: string; content: string; type: string }>,
+) {
+  const block = blocks.find((candidate) => {
+    if (candidate.type !== "p") return false
+    return /^\/{2,}.+?\/{2,}\s*·/u.test(candidate.content.trim())
+  })
+  if (!block) return
+
+  const normalized = block.content.trim().replace(/^\/{2,}(.+?)\/{2,}(\s*·)/u, "/$1/$2")
+  if (normalized === block.content.trim()) return
+
+  await request(connection, "/api/block/updateBlock", {
+    dataType: "markdown",
+    data: normalized,
+    id: block.id,
+    lockType: false,
+  })
+}
+
 async function createVocabularyFlashcard(connection: SiyuanConnection, headingBlockId: string) {
   await request(connection, "/api/riff/addRiffCards", {
     deckID: SIYUAN_BUILTIN_FLASHCARD_DECK_ID,
@@ -306,6 +327,14 @@ async function saveVocabularyToSiyuanInOrder(
 
   if (matches.length > 0) {
     const termBlock = matches.find((block) => block.type === "h") ?? matches[0]!
+    try {
+      await repairExistingPhoneticFormatting(connection, matches)
+    } catch (error) {
+      console.warn("[Read Frog] Couldn't normalize an existing SiYuan IPA line", {
+        blockId: termBlock.id,
+        error,
+      })
+    }
     if (existingHasSentence) {
       return (await createFlashcardForTerm(connection, termBlock.id))
         ? "already_saved"
