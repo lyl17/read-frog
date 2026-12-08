@@ -214,15 +214,9 @@ async function backfillVocabularyFlashcards(connection: SiyuanConnection, firstH
   await storage.setItem(backfillKey, true)
 }
 
-async function createFlashcardForTerm(
-  connection: SiyuanConnection,
-  matches: Array<{ id: string; type: string }>,
-) {
-  const heading = matches.find((block) => block.type === "h")
-  if (!heading) return false
-
+async function createFlashcardForTerm(connection: SiyuanConnection, headingBlockId: string) {
   try {
-    await backfillVocabularyFlashcards(connection, heading.id)
+    await backfillVocabularyFlashcards(connection, headingBlockId)
     return true
   } catch {
     // The note is already saved. A later save retries card creation, and the
@@ -250,18 +244,23 @@ async function saveVocabularyToSiyuanInOrder(
   if (matches.length > 0) {
     const termBlock = matches.find((block) => block.type === "h") ?? matches[0]!
     if (existingHasSentence) {
-      return (await createFlashcardForTerm(connection, matches)) ? "already_saved" : "card_failed"
+      return (await createFlashcardForTerm(connection, termBlock.id))
+        ? "already_saved"
+        : "card_failed"
     }
     const ids = await appendMarkdown(connection, termBlock.id, exampleMarkdown(entry))
     await tagTermBlocks(connection, ids, key)
-    return (await createFlashcardForTerm(connection, matches)) ? "merged" : "card_failed"
+    return (await createFlashcardForTerm(connection, termBlock.id)) ? "merged" : "card_failed"
   }
 
   const docId = await getVocabularyDocumentId(connection)
   const ids = await appendMarkdown(connection, docId, entryMarkdown(entry))
   await tagTermBlocks(connection, ids, key)
-  const insertedMatches = await findTermBlocks(connection, key)
-  return (await createFlashcardForTerm(connection, insertedMatches)) ? "created" : "card_failed"
+  // SiYuan returns IDs in insertion order; our new vocabulary Markdown starts
+  // with its heading, so this is the exact block the flashcard should use.
+  const headingBlockId = ids[0]
+  if (!headingBlockId) return "card_failed"
+  return (await createFlashcardForTerm(connection, headingBlockId)) ? "created" : "card_failed"
 }
 
 let saveQueue: Promise<void> = Promise.resolve()

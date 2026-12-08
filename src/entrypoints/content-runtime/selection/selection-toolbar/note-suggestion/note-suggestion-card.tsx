@@ -164,15 +164,19 @@ export function NoteSuggestionCard({
     if (isDictionaryNoteAction(liveAction)) {
       setIsSavingToSiyuan(true)
       try {
+        let cardFailed = false
         for (const note of selectedNotes) {
           const outcome = await sendMessage(
             "saveVocabularyToSiyuan",
             mapDictionaryNoteToSiyuan(liveAction, note, noteOrigin),
           )
           if (outcome === "card_failed") {
-            toastManager.add({ type: "error", title: i18n.t("action.saveToSiyuanCardFailed") })
-            return
+            cardFailed = true
           }
+        }
+        if (cardFailed) {
+          toastManager.add({ type: "error", title: i18n.t("action.saveToSiyuanCardFailed") })
+          return
         }
         toastManager.add({ type: "success", title: i18n.t("noteSuggestion.savedToSiyuan") })
         setSaveState("saved")
