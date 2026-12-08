@@ -124,7 +124,8 @@ function sourceMarkdown(entry: SiyuanVocabularyEntry) {
 
 function entryMarkdown(entry: SiyuanVocabularyEntry) {
   const lines = [`## ${markdownEscape(entry.term)}`]
-  const pronunciation = entry.phonetic ? `/${markdownEscape(entry.phonetic)}/` : null
+  // Dictionary output already includes IPA delimiters (for example /ˈword/).
+  const pronunciation = entry.phonetic ? markdownEscape(entry.phonetic) : null
   const partOfSpeech = entry.partOfSpeech ? markdownEscape(entry.partOfSpeech) : null
   if (pronunciation || partOfSpeech) {
     lines.push([pronunciation, partOfSpeech].filter(Boolean).join("  ·  "))
