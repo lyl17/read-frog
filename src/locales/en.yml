@@ -466,18 +466,37 @@ options:
         title: Target language
         description: The language pages are translated into.
     siyuan:
-      title: SiYuan vocabulary destination
-      description: Configure where Dictionary words are saved. The API token stays in this browser and is not cloud-synced.
+      title: SiYuan vocabulary
+      description: Send words and their reading context to SiYuan. Your API token is stored in this browser and is sent only to the URL you configure.
+      connectionTitle: Connect to SiYuan
+      connectionDescription: Use a local or remote SiYuan instance. The token is sent to this address for API requests.
+      destinationTitle: Choose where words go
+      destinationDescription: Repeated words stay together; new example sentences are added to the existing entry.
       endpoint: SiYuan URL
       apiToken: API token
       notebook: Notebook
       path: Save path
+      pathHint: A document is created at this path if it does not exist.
+      pathRequired: Enter a save path.
       connect: Connect and load notebooks
       connecting: Connecting...
-      connected: Connected. Choose a notebook and save the settings.
+      connected: Connected. Choose a notebook, then save your destination.
+      connectedBadge: Connected
+      checking: Checking connection...
+      disconnected: Needs attention
+      notConnected: Not connected
+      connectFirst: Connect to load notebooks
+      noNotebooks: No open notebooks found. Open a notebook in SiYuan and reconnect.
+      notebookMissing: The saved notebook is unavailable. Choose another notebook.
       connectFailed: Could not connect. Check that SiYuan is running and the API token is correct.
+      endpointInvalid: Enter a valid HTTP or HTTPS URL without query parameters.
+      insecureRemoteWarning: This remote HTTP connection is unencrypted. HTTPS is safer for sending an API token.
+      showToken: Show API token
+      hideToken: Hide API token
       save: Save destination
+      saving: Saving...
       saved: SiYuan destination saved.
+      saveFailed: Could not save the destination. Try again.
     extensionActivation:
       title: Extension activation
       description: Whether Read Frog runs everywhere except the sites you list, or only on the sites you list

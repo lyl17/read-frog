@@ -17,10 +17,10 @@ export function PreferencePage() {
     >
       <AppearanceAndLanguageSection />
       <TranslationLanguageSection />
+      <SiyuanSection />
       <ExtensionActivationSection />
       <ShortcutsSection />
       <ConfigManagementSection />
-      <SiyuanSection />
       <BetaExperienceSection />
     </PageLayout>
   )

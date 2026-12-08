@@ -57,8 +57,13 @@ async function request<T>(
   return result.data
 }
 
-export async function listSiyuanNotebooks(connection: Pick<SiyuanConnection, "endpoint" | "apiToken">) {
-  const data = await request<{ notebooks: SiyuanNotebook[] }>(connection, "/api/notebook/lsNotebooks")
+export async function listSiyuanNotebooks(
+  connection: Pick<SiyuanConnection, "endpoint" | "apiToken">,
+) {
+  const data = await request<{ notebooks: SiyuanNotebook[] }>(
+    connection,
+    "/api/notebook/lsNotebooks",
+  )
   return data.notebooks.filter((notebook) => !notebook.closed)
 }
 
@@ -76,7 +81,7 @@ function markdownEscape(value: string) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll("\\", "\\\\")
-    .replace(/([`*_{}\[\]()#+\-.!|])/g, "\\$1")
+    .replace(/([`*_{}[\]()#+\-.!|])/g, "\\$1")
     .replaceAll("\n", " ")
 }
 
@@ -197,10 +202,7 @@ async function saveVocabularyToSiyuanInOrder(
 
 let saveQueue: Promise<void> = Promise.resolve()
 
-export function saveVocabularyToSiyuan(
-  connection: SiyuanConnection,
-  entry: SiyuanVocabularyEntry,
-) {
+export function saveVocabularyToSiyuan(connection: SiyuanConnection, entry: SiyuanVocabularyEntry) {
   const task = saveQueue.then(() => saveVocabularyToSiyuanInOrder(connection, entry))
   saveQueue = task.then(
     () => undefined,
@@ -208,4 +210,3 @@ export function saveVocabularyToSiyuan(
   )
   return task
 }
-

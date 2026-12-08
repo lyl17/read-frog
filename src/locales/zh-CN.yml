@@ -466,18 +466,37 @@ options:
         title: 目标语言
         description: 网页译文使用的语言。
     siyuan:
-      title: 思源生词保存位置
-      description: 设置词典生词的保存位置。API 令牌只保存在本浏览器，不会同步到云端。
+      title: 思源生词本
+      description: 把查到的生词和阅读语境保存到思源。API Token 保存在本浏览器，只会发送到你填写的思源地址。
+      connectionTitle: 连接思源
+      connectionDescription: 可以连接本机或远程思源；API Token 将用于向这个地址发送请求。
+      destinationTitle: 选择生词保存位置
+      destinationDescription: 重复的词条会合并到一起；新例句会追加到已有词条下。
       endpoint: 思源 URL
       apiToken: API Token
       notebook: 笔记本
       path: 保存路径
+      pathHint: 路径下没有对应文档时，会自动新建。
+      pathRequired: 请输入保存路径。
       connect: 连接并读取笔记本
       connecting: 正在连接…
-      connected: 已连接。选择笔记本并保存设置。
+      connected: 已连接。选择笔记本后保存位置即可。
+      connectedBadge: 已连接
+      checking: 正在检查连接…
+      disconnected: 需要检查
+      notConnected: 尚未连接
+      connectFirst: 连接思源后读取笔记本
+      noNotebooks: 没有找到打开的笔记本。请先在思源中打开笔记本，再重新连接。
+      notebookMissing: 已保存的笔记本不可用，请重新选择。
       connectFailed: 连接失败，请确认思源正在运行且 API Token 正确。
+      endpointInvalid: 请输入有效的 HTTP 或 HTTPS 地址，且不要带查询参数。
+      insecureRemoteWarning: 远程 HTTP 连接未加密；发送 API Token 时建议使用 HTTPS。
+      showToken: 显示 API Token
+      hideToken: 隐藏 API Token
       save: 保存位置
+      saving: 正在保存…
       saved: 思源保存位置已保存。
+      saveFailed: 保存位置失败，请重试。
     extensionActivation:
       title: 扩展激活
       description: 在列表之外的所有网站运行，还是只在列表内的网站运行
