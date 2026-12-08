@@ -1,4 +1,5 @@
 import { sha256 } from "js-sha256"
+import { storage } from "#imports"
 
 export interface SiyuanConnection {
   endpoint: string
@@ -87,6 +88,16 @@ function markdownEscape(value: string) {
     .replaceAll("\n", " ")
 }
 
+function sourceMarkdown(entry: SiyuanVocabularyEntry) {
+  if (!entry.sourceTitle && !entry.sourceUrl) return null
+
+  const title = markdownEscape(entry.sourceTitle || "查看原文")
+  if (!entry.sourceUrl) return `**来源:** ${title}`
+
+  const url = entry.sourceUrl.trim().replaceAll(" ", "%20").replaceAll(">", "%3E")
+  return `**来源:** [${title}](<${url}>)`
+}
+
 function entryMarkdown(entry: SiyuanVocabularyEntry) {
   const lines = [`## ${markdownEscape(entry.term)}`]
   if (entry.phonetic) lines.push(`**IPA:** ${markdownEscape(entry.phonetic)}`)
@@ -96,12 +107,8 @@ function entryMarkdown(entry: SiyuanVocabularyEntry) {
   if (entry.sentenceTranslation) {
     lines.push(`**译文:** ${markdownEscape(entry.sentenceTranslation)}`)
   }
-  if (entry.sourceTitle || entry.sourceUrl) {
-    const title = markdownEscape(entry.sourceTitle || entry.sourceUrl || "来源")
-    lines.push(
-      `**来源:** ${title}${entry.sourceUrl ? ` — ${markdownEscape(entry.sourceUrl)}` : ""}`,
-    )
-  }
+  const source = sourceMarkdown(entry)
+  if (source) lines.push(source)
   return lines.join("\n\n")
 }
 
@@ -111,19 +118,13 @@ function exampleMarkdown(entry: SiyuanVocabularyEntry) {
   if (entry.sentenceTranslation) {
     lines.push(`**译文:** ${markdownEscape(entry.sentenceTranslation)}`)
   }
-  if (entry.sourceTitle || entry.sourceUrl) {
-    const title = markdownEscape(entry.sourceTitle || entry.sourceUrl || "来源")
-    lines.push(
-      `**来源:** ${title}${entry.sourceUrl ? ` — ${markdownEscape(entry.sourceUrl)}` : ""}`,
-    )
-  }
+  const source = sourceMarkdown(entry)
+  if (source) lines.push(source)
   return lines.join("\n\n")
 }
 
 async function getVocabularyDocumentId(connection: SiyuanConnection) {
-  const documentPath = connection.documentPath.trim().startsWith("/")
-    ? connection.documentPath.trim()
-    : `/${connection.documentPath.trim()}`
+  const documentPath = normalizeDocumentPath(connection.documentPath)
   const rows = await request<Array<{ id: string }>>(connection, "/api/query/sql", {
     stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='d' LIMIT 1`,
   })
@@ -136,9 +137,7 @@ async function getVocabularyDocumentId(connection: SiyuanConnection) {
 }
 
 async function findTermBlocks(connection: SiyuanConnection, key: string) {
-  const documentPath = connection.documentPath.trim().startsWith("/")
-    ? connection.documentPath.trim()
-    : `/${connection.documentPath.trim()}`
+  const documentPath = normalizeDocumentPath(connection.documentPath)
   return await request<Array<{ id: string; content: string; type: string }>>(
     connection,
     "/api/query/sql",
@@ -146,6 +145,19 @@ async function findTermBlocks(connection: SiyuanConnection, key: string) {
       stmt: `SELECT id, content, type FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND ial LIKE '%${VOCABULARY_KEY_ATTR}="${sqlQuote(key)}"%'`,
     },
   )
+}
+
+function normalizeDocumentPath(value: string) {
+  const path = value.trim()
+  return path.startsWith("/") ? path : `/${path}`
+}
+
+async function findVocabularyHeadingIds(connection: SiyuanConnection) {
+  const documentPath = normalizeDocumentPath(connection.documentPath)
+  const rows = await request<Array<{ id: string }>>(connection, "/api/query/sql", {
+    stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='h' AND ial LIKE '%${VOCABULARY_KEY_ATTR}=%'`,
+  })
+  return rows.map((row) => row.id)
 }
 
 async function appendMarkdown(connection: SiyuanConnection, parentID: string, markdown: string) {
@@ -179,6 +191,29 @@ async function createVocabularyFlashcard(connection: SiyuanConnection, headingBl
   })
 }
 
+async function backfillVocabularyFlashcards(connection: SiyuanConnection, firstHeadingId: string) {
+  const scope = sha256(
+    `${normalizeEndpoint(connection.endpoint)}|${connection.notebookId}|${normalizeDocumentPath(connection.documentPath)}`,
+  )
+  const backfillKey: `local:${string}` = `local:readFrogSiyuanFlashcardsBackfilled:${scope}`
+  if (await storage.getItem<boolean>(backfillKey)) {
+    await createVocabularyFlashcard(connection, firstHeadingId)
+    return
+  }
+
+  const headingIds = await findVocabularyHeadingIds(connection)
+  if (!headingIds.includes(firstHeadingId)) headingIds.unshift(firstHeadingId)
+
+  // Keep individual kernel requests small; adding an existing card is idempotent.
+  for (let index = 0; index < headingIds.length; index += 100) {
+    await request(connection, "/api/riff/addRiffCards", {
+      deckID: SIYUAN_BUILTIN_FLASHCARD_DECK_ID,
+      blockIDs: headingIds.slice(index, index + 100),
+    })
+  }
+  await storage.setItem(backfillKey, true)
+}
+
 async function createFlashcardForTerm(
   connection: SiyuanConnection,
   matches: Array<{ id: string; type: string }>,
@@ -187,7 +222,7 @@ async function createFlashcardForTerm(
   if (!heading) return false
 
   try {
-    await createVocabularyFlashcard(connection, heading.id)
+    await backfillVocabularyFlashcards(connection, heading.id)
     return true
   } catch {
     // The note is already saved. A later save retries card creation, and the
