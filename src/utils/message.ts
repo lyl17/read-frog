@@ -50,7 +50,9 @@ import { defineExtensionMessaging } from "@webext-core/messaging"
 interface ProtocolMap {
   // The background keeps the local API token out of content-page code.
   connectSiyuan: (data: Pick<SiyuanConnection, "endpoint" | "apiToken">) => SiyuanNotebook[]
-  saveVocabularyToSiyuan: (data: SiyuanVocabularyEntry) => "created" | "merged" | "already_saved"
+  saveVocabularyToSiyuan: (
+    data: SiyuanVocabularyEntry,
+  ) => "created" | "merged" | "already_saved" | "card_failed"
   // navigation
   openPage: (data: { url: string; active?: boolean }) => void
   openOptionsPage: (data?: { route?: `/${string}` }) => void

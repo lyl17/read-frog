@@ -1998,9 +1998,10 @@ action:
   saveToNotebase: 保存到笔记库
   saveToSiyuan: 保存到思源
   saveToSiyuanSaving: 正在保存到思源…
-  saveToSiyuanCreated: 已保存到思源
-  saveToSiyuanMerged: 已将新例句合并到已有词条
-  saveToSiyuanAlreadySaved: 这个词和例句已经保存过了
+  saveToSiyuanCreated: 已保存到思源并自动制卡
+  saveToSiyuanMerged: 已合并新例句并更新闪卡
+  saveToSiyuanAlreadySaved: 词条已存在，闪卡也已就绪
+  saveToSiyuanCardFailed: 词条已保存，但自动制卡失败；请在思源中手动快速制卡后重试
   saveToSiyuanFailed: 保存到思源失败，请检查连接设置
   saveToSiyuanConfigure: 打开设置
   saveToNotebaseSaving: 保存中...

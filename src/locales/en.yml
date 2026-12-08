@@ -2135,9 +2135,10 @@ action:
   saveToNotebase: Save to Notebase
   saveToSiyuan: Save to SiYuan
   saveToSiyuanSaving: Saving to SiYuan...
-  saveToSiyuanCreated: Saved to SiYuan
-  saveToSiyuanMerged: Added a new example to the existing word
-  saveToSiyuanAlreadySaved: This word and example are already saved
+  saveToSiyuanCreated: Saved to SiYuan and made a flashcard
+  saveToSiyuanMerged: Added the example and updated the flashcard
+  saveToSiyuanAlreadySaved: Word already exists and its flashcard is ready
+  saveToSiyuanCardFailed: Word saved, but automatic flashcard creation failed. Create it manually in SiYuan, then retry.
   saveToSiyuanFailed: Couldn't save to SiYuan. Check its connection settings.
   saveToSiyuanConfigure: Open settings
   saveToNotebaseSaving: Saving...

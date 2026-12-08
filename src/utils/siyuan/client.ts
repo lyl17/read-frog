@@ -33,6 +33,8 @@ interface SiyuanResponse<T> {
 }
 
 const VOCABULARY_KEY_ATTR = "custom-readfrog-word-key"
+// SiYuan stores document-based quick cards in its built-in review deck.
+const SIYUAN_BUILTIN_FLASHCARD_DECK_ID = "20230218211946-2kw8jgx"
 
 function normalizeEndpoint(endpoint: string) {
   return endpoint.trim().replace(/\/+$/, "")
@@ -170,6 +172,30 @@ async function tagTermBlocks(connection: SiyuanConnection, ids: string[], key: s
   )
 }
 
+async function createVocabularyFlashcard(connection: SiyuanConnection, headingBlockId: string) {
+  await request(connection, "/api/riff/addRiffCards", {
+    deckID: SIYUAN_BUILTIN_FLASHCARD_DECK_ID,
+    blockIDs: [headingBlockId],
+  })
+}
+
+async function createFlashcardForTerm(
+  connection: SiyuanConnection,
+  matches: Array<{ id: string; type: string }>,
+) {
+  const heading = matches.find((block) => block.type === "h")
+  if (!heading) return false
+
+  try {
+    await createVocabularyFlashcard(connection, heading.id)
+    return true
+  } catch {
+    // The note is already saved. A later save retries card creation, and the
+    // SiYuan API ignores a block that is already in the built-in deck.
+    return false
+  }
+}
+
 async function saveVocabularyToSiyuanInOrder(
   connection: SiyuanConnection,
   entry: SiyuanVocabularyEntry,
@@ -187,17 +213,20 @@ async function saveVocabularyToSiyuanInOrder(
     : true
 
   if (matches.length > 0) {
-    if (existingHasSentence) return "already_saved" as const
     const termBlock = matches.find((block) => block.type === "h") ?? matches[0]!
+    if (existingHasSentence) {
+      return (await createFlashcardForTerm(connection, matches)) ? "already_saved" : "card_failed"
+    }
     const ids = await appendMarkdown(connection, termBlock.id, exampleMarkdown(entry))
     await tagTermBlocks(connection, ids, key)
-    return "merged" as const
+    return (await createFlashcardForTerm(connection, matches)) ? "merged" : "card_failed"
   }
 
   const docId = await getVocabularyDocumentId(connection)
   const ids = await appendMarkdown(connection, docId, entryMarkdown(entry))
   await tagTermBlocks(connection, ids, key)
-  return "created" as const
+  const insertedMatches = await findTermBlocks(connection, key)
+  return (await createFlashcardForTerm(connection, insertedMatches)) ? "created" : "card_failed"
 }
 
 let saveQueue: Promise<void> = Promise.resolve()

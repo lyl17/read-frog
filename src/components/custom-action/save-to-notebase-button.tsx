@@ -35,7 +35,9 @@ export function SaveToNotebaseButton({
   onSave?: (outcome: SaveToNotebaseOutcome) => void
 }) {
   const [isSavingToSiyuan, setIsSavingToSiyuan] = useState(false)
-  const isDictionaryAction = action.outputSchema.some((field) => field.id.endsWith("dictionary-term"))
+  const isDictionaryAction = action.outputSchema.some((field) =>
+    field.id.endsWith("dictionary-term"),
+  )
   const connection = sanitizeCustomActionNotebaseConnection(
     action.notebaseConnection,
     action.outputSchema,
@@ -50,9 +52,7 @@ export function SaveToNotebaseButton({
 
     if (isDictionaryAction) {
       const fieldValue = (fieldIdSuffix: string) => {
-        const field = action.outputSchema.find((candidate) =>
-          candidate.id.endsWith(fieldIdSuffix),
-        )
+        const field = action.outputSchema.find((candidate) => candidate.id.endsWith(fieldIdSuffix))
         const value = field ? result[field.name] : undefined
         return typeof value === "string" ? value : ""
       }
@@ -69,6 +69,11 @@ export function SaveToNotebaseButton({
         sourceUrl: origin?.url,
       })
         .then((outcome) => {
+          if (outcome === "card_failed") {
+            toastManager.add({ type: "error", title: i18n.t("action.saveToSiyuanCardFailed") })
+            onSave?.("saved")
+            return
+          }
           const titleKey =
             outcome === "created"
               ? "action.saveToSiyuanCreated"
