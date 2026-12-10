@@ -210,13 +210,6 @@ function entryMarkdown(entry: SiyuanVocabularyEntry) {
   return lines.join("\n\n")
 }
 
-function exampleMarkdown(entry: SiyuanVocabularyEntry) {
-  const lines: string[] = ["---", exampleBlock(entry)]
-  const source = sourceMarkdown(entry)
-  if (source) lines.push(source)
-  return lines.filter(Boolean).join("\n\n")
-}
-
 async function getVocabularyDocumentId(connection: SiyuanConnection) {
   const documentPath = normalizeDocumentPath(connection.documentPath)
   const rows = await request<Array<{ id: string }>>(connection, "/api/query/sql", {
@@ -344,25 +337,7 @@ async function saveVocabularyToSiyuanInOrder(
   if (!term) throw new Error("A word is required")
   const key = `en:${sha256(normalizeTerm(term))}`
   const matches = await findTermBlocks(connection, key)
-  const sentence = entry.sentence?.trim()
-  const existingHasSentence = sentence
-    ? matches.some(
-        (block) =>
-          normalizeTerm(block.content.replace(/^例句[:：]\s*/u, "")) === normalizeTerm(sentence),
-      )
-    : true
-
-  if (matches.length > 0) {
-    const termBlock = matches.find((block) => block.type === "h") ?? matches[0]!
-    if (existingHasSentence) {
-      return (await createFlashcardForTerm(connection, termBlock.id))
-        ? "already_saved"
-        : "card_failed"
-    }
-    const ids = await appendMarkdown(connection, termBlock.id, exampleMarkdown(entry))
-    await tagTermBlocks(connection, ids, key)
-    return (await createFlashcardForTerm(connection, termBlock.id)) ? "merged" : "card_failed"
-  }
+  if (matches.length > 0) return "already_saved"
 
   const docId = await getVocabularyDocumentId(connection)
   const ids = await appendMarkdown(connection, docId, entryMarkdown(entry))

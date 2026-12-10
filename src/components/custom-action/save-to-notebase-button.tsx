@@ -65,11 +65,7 @@ export function SaveToNotebaseButton({
             return
           }
           const titleKey =
-            outcome === "created"
-              ? "action.saveToSiyuanCreated"
-              : outcome === "merged"
-                ? "action.saveToSiyuanMerged"
-                : "action.saveToSiyuanAlreadySaved"
+            outcome === "created" ? "action.saveToSiyuanCreated" : "action.saveToSiyuanAlreadySaved"
           toastManager.add({ type: "success", title: i18n.t(titleKey) })
           onSave?.("saved")
         })

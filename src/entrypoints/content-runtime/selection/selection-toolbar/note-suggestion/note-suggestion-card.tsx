@@ -93,7 +93,7 @@ export function NoteSuggestionCard({
   const [selectionToolbar, setSelectionToolbar] = useAtom(configFieldsAtomMap.selectionToolbar)
   const { save, isSaving } = useSaveToNotebase()
   const [isSavingToSiyuan, setIsSavingToSiyuan] = useState(false)
-  const [saveState, setSaveState] = useState<"idle" | "saved" | "stale">("idle")
+  const [saveState, setSaveState] = useState<"idle" | "saved" | "duplicate" | "stale">("idle")
   // Save re-enables after a failed save or a dismissed dialog; a retry is not
   // another acceptance.
   const acceptanceTrackedRef = useRef(false)
@@ -165,6 +165,8 @@ export function NoteSuggestionCard({
       setIsSavingToSiyuan(true)
       try {
         let cardFailed = false
+        let alreadySaved = false
+        let newlySaved = false
         for (const note of selectedNotes) {
           const outcome = await sendMessage(
             "saveVocabularyToSiyuan",
@@ -172,14 +174,23 @@ export function NoteSuggestionCard({
           )
           if (outcome === "card_failed") {
             cardFailed = true
+          } else if (outcome === "already_saved") {
+            alreadySaved = true
+          } else {
+            newlySaved = true
           }
         }
         if (cardFailed) {
           toastManager.add({ type: "error", title: i18n.t("action.saveToSiyuanCardFailed") })
           return
         }
-        toastManager.add({ type: "success", title: i18n.t("noteSuggestion.savedToSiyuan") })
-        setSaveState("saved")
+        const successKey = alreadySaved
+          ? newlySaved
+            ? "noteSuggestion.savedWithDuplicates"
+            : "noteSuggestion.alreadyInSiyuan"
+          : "noteSuggestion.savedToSiyuan"
+        toastManager.add({ type: "success", title: i18n.t(successKey) })
+        setSaveState(newlySaved ? "saved" : "duplicate")
       } catch {
         const toastId = toastManager.add({
           type: "error",
@@ -220,9 +231,11 @@ export function NoteSuggestionCard({
       ? isDictionarySuggestion
         ? i18n.t("noteSuggestion.savedToSiyuan")
         : i18n.t("noteSuggestion.saved")
-      : isDictionarySuggestion
-        ? i18n.t("action.saveToSiyuan")
-        : i18n.t("noteSuggestion.save")
+      : saveState === "duplicate"
+        ? i18n.t("noteSuggestion.duplicate")
+        : isDictionarySuggestion
+          ? i18n.t("action.saveToSiyuan")
+          : i18n.t("noteSuggestion.save")
 
   return (
     <div

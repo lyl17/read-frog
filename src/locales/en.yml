@@ -2136,8 +2136,7 @@ action:
   saveToSiyuan: Save to SiYuan
   saveToSiyuanSaving: Saving to SiYuan...
   saveToSiyuanCreated: Saved to SiYuan and made a flashcard
-  saveToSiyuanMerged: Added the example and updated the flashcard
-  saveToSiyuanAlreadySaved: Word already exists and its flashcard is ready
+  saveToSiyuanAlreadySaved: This word is already saved. Skipped the duplicate.
   saveToSiyuanCardFailed: Word saved, but automatic flashcard creation failed. Create it manually in SiYuan, then retry.
   saveToSiyuanFailed: Couldn't save to SiYuan. Check its connection settings.
   saveToSiyuanConfigure: Open settings
@@ -2192,7 +2191,10 @@ noteSuggestion:
   descriptionSiyuan: Choose words to save to SiYuan. Each saved word is added to your vocabulary and made into a flashcard.
   save: Save
   saved: Saved
+  duplicate: Already saved
   savedToSiyuan: Saved to SiYuan and made flashcards
+  alreadyInSiyuan: These words are already saved. No duplicates were added.
+  savedWithDuplicates: New words saved and carded; duplicate words were skipped.
   staleSuggestion: This suggestion is out of date
   toggleLabel: Show note suggestions
 thinking:

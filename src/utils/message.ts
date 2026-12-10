@@ -52,7 +52,7 @@ interface ProtocolMap {
   connectSiyuan: (data: Pick<SiyuanConnection, "endpoint" | "apiToken">) => SiyuanNotebook[]
   saveVocabularyToSiyuan: (
     data: SiyuanVocabularyEntry,
-  ) => "created" | "merged" | "already_saved" | "card_failed"
+  ) => "created" | "already_saved" | "card_failed"
   // navigation
   openPage: (data: { url: string; active?: boolean }) => void
   openOptionsPage: (data?: { route?: `/${string}` }) => void

@@ -1999,8 +1999,7 @@ action:
   saveToSiyuan: 保存到思源
   saveToSiyuanSaving: 正在保存到思源…
   saveToSiyuanCreated: 已保存到思源并自动制卡
-  saveToSiyuanMerged: 已合并新例句并更新闪卡
-  saveToSiyuanAlreadySaved: 词条已存在，闪卡也已就绪
+  saveToSiyuanAlreadySaved: 这个词已经保存过了，已跳过重复项
   saveToSiyuanCardFailed: 词条已保存，但自动制卡失败；请在思源中手动快速制卡后重试
   saveToSiyuanFailed: 保存到思源失败，请检查连接设置
   saveToSiyuanConfigure: 打开设置
@@ -2055,7 +2054,10 @@ noteSuggestion:
   descriptionSiyuan: 选择要保存到思源的词条，保存后会加入生词本并自动制成闪卡
   save: 保存
   saved: 已保存
+  duplicate: 已存在
   savedToSiyuan: 已保存到思源并自动制卡
+  alreadyInSiyuan: 这些词条已经保存过了，没有重复添加
+  savedWithDuplicates: 新词已保存并制卡，已跳过重复词条
   staleSuggestion: 该建议已过期
   toggleLabel: 显示猜你想存
 thinking:
