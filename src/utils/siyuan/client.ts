@@ -223,14 +223,20 @@ async function getVocabularyDocumentId(connection: SiyuanConnection) {
   })
 }
 
-async function findTermBlocks(connection: SiyuanConnection, key: string) {
+async function findTermBlocks(connection: SiyuanConnection, key: string, term: string) {
   const documentPath = normalizeDocumentPath(connection.documentPath)
-  return await request<Array<{ id: string; content: string; type: string }>>(
+  const headings = await request<Array<{ id: string; content: string; ial: string | null }>>(
     connection,
     "/api/query/sql",
     {
-      stmt: `SELECT id, content, type FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND ial LIKE '%${VOCABULARY_KEY_ATTR}="${sqlQuote(key)}"%'`,
+      stmt: `SELECT id, content, ial FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='h'`,
     },
+  )
+  const normalizedTerm = normalizeTerm(term)
+  return headings.filter(
+    (heading) =>
+      heading.ial?.includes(`${VOCABULARY_KEY_ATTR}="${key}"`) ||
+      normalizeTerm(heading.content) === normalizedTerm,
   )
 }
 
@@ -336,7 +342,7 @@ async function saveVocabularyToSiyuanInOrder(
   const term = entry.term.trim()
   if (!term) throw new Error("A word is required")
   const key = `en:${sha256(normalizeTerm(term))}`
-  const matches = await findTermBlocks(connection, key)
+  const matches = await findTermBlocks(connection, key, term)
   if (matches.length > 0) return "already_saved"
 
   const docId = await getVocabularyDocumentId(connection)
