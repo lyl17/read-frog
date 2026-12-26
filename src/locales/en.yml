@@ -2146,6 +2146,7 @@ action:
   saveWritingImproveToSiyuan: Save to SiYuan
   saveWritingImproveToSiyuanDone: Writing improvement saved to SiYuan
   saveWritingImproveToSiyuanFailed: Couldn't save the writing improvement to SiYuan. Check its connection settings.
+  saveWritingImproveMessagePortClosed: The extension background did not respond. Reload Read Frog in chrome://extensions, then refresh this page and try again.
   saveToNotebaseSaving: Saving...
   saveToNotebaseSuccess: Saved to Notebase
   saveToNotebaseFailed: Failed to save to Notebase

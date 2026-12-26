@@ -2009,6 +2009,7 @@ action:
   saveWritingImproveToSiyuan: 保存到思源
   saveWritingImproveToSiyuanDone: 写作润色结果已保存到思源
   saveWritingImproveToSiyuanFailed: 保存写作润色结果到思源失败，请检查连接设置
+  saveWritingImproveMessagePortClosed: 扩展后台没有回应。请到 chrome://extensions 重新加载 Read Frog，再刷新当前网页后重试。
   saveToNotebaseSaving: 保存中...
   saveToNotebaseSuccess: 已保存到笔记库
   saveToNotebaseFailed: 保存到笔记库失败

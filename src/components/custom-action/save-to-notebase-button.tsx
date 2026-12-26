@@ -64,7 +64,10 @@ export function SaveToNotebaseButton({
         "saveWritingImproveToSiyuan",
         mapWritingImproveNoteToSiyuan(action, result, getNoteOrigin?.() ?? null),
       )
-        .then(() => {
+        .then((response) => {
+          if (!response?.saved) {
+            throw new Error("The SiYuan save finished without a confirmation from the extension")
+          }
           toastManager.add({
             type: "success",
             title: i18n.t("action.saveWritingImproveToSiyuanDone"),
@@ -72,10 +75,14 @@ export function SaveToNotebaseButton({
           onSave?.("saved")
         })
         .catch((error: unknown) => {
+          const detail = error instanceof Error ? error.message : String(error)
+          const isClosedPort = detail.toLowerCase().includes("message port closed")
           toastManager.add({
             type: "error",
             title: i18n.t("action.saveWritingImproveToSiyuanFailed"),
-            description: error instanceof Error ? error.message : String(error),
+            description: isClosedPort
+              ? i18n.t("action.saveWritingImproveMessagePortClosed")
+              : detail,
           })
           onSave?.("failed")
         })

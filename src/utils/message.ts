@@ -58,7 +58,7 @@ interface ProtocolMap {
   saveVocabularyToSiyuan: (
     data: SiyuanVocabularyEntry,
   ) => "created" | "already_saved" | "card_failed"
-  saveWritingImproveToSiyuan: (data: SiyuanWritingImproveEntry) => void
+  saveWritingImproveToSiyuan: (data: SiyuanWritingImproveEntry) => { saved: true }
   // navigation
   openPage: (data: { url: string; active?: boolean }) => void
   openOptionsPage: (data?: { route?: `/${string}` }) => void

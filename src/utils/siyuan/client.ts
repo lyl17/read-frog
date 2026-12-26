@@ -63,6 +63,7 @@ async function request<T>(
 ): Promise<T> {
   const response = await fetch(`${normalizeEndpoint(connection.endpoint)}${path}`, {
     method: "POST",
+    signal: AbortSignal.timeout(12_000),
     headers: {
       Authorization: `Token ${connection.apiToken}`,
       "Content-Type": "application/json",
@@ -306,7 +307,7 @@ function writingImproveMarkdown(entry: SiyuanWritingImproveEntry) {
 export async function saveWritingImproveToSiyuan(
   connection: SiyuanConnection,
   entry: SiyuanWritingImproveEntry,
-) {
+): Promise<{ saved: true }> {
   if (!entry.original.trim() && !entry.improved.trim()) throw new Error("Writing result is empty")
   const notebookId = connection.writingNotebookId || connection.notebookId
   const documentPath = normalizeDocumentPath(connection.writingDocumentPath || "/Writing Improve")
@@ -338,6 +339,7 @@ export async function saveWritingImproveToSiyuan(
       cause: error,
     })
   }
+  return { saved: true }
 }
 
 async function tagTermBlocks(connection: SiyuanConnection, ids: string[], key: string) {

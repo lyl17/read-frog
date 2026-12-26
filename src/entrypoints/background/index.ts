@@ -118,13 +118,18 @@ export default defineBackground({
       return await saveVocabularyToSiyuan(connection, message.data)
     })
     onMessage("saveWritingImproveToSiyuan", async (message) => {
-      const connection = await storage.getItem<SiyuanConnection>(
-        `local:${SIYUAN_CONNECTION_STORAGE_KEY}`,
-      )
-      if (!connection?.endpoint || !connection.apiToken || !connection.notebookId) {
-        throw new Error("Configure the SiYuan connection in Read Frog settings first")
+      try {
+        const connection = await storage.getItem<SiyuanConnection>(
+          `local:${SIYUAN_CONNECTION_STORAGE_KEY}`,
+        )
+        if (!connection?.endpoint || !connection.apiToken || !connection.notebookId) {
+          throw new Error("No complete SiYuan destination was saved in Read Frog settings")
+        }
+        return await saveWritingImproveToSiyuan(connection, message.data)
+      } catch (error) {
+        log.error("Writing Improve save failed in the background", { error })
+        throw error
       }
-      return await saveWritingImproveToSiyuan(connection, message.data)
     })
 
     onMessage("openPage", async (message) => {
