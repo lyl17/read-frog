@@ -6,6 +6,7 @@ export interface SiyuanConnection {
   apiToken: string
   notebookId: string
   documentPath: string
+  writingNotebookId?: string
   writingDocumentPath?: string
 }
 
@@ -307,14 +308,15 @@ export async function saveWritingImproveToSiyuan(
   entry: SiyuanWritingImproveEntry,
 ) {
   if (!entry.original.trim() && !entry.improved.trim()) throw new Error("Writing result is empty")
+  const notebookId = connection.writingNotebookId || connection.notebookId
   const documentPath = normalizeDocumentPath(connection.writingDocumentPath || "/Writing Improve")
   const rows = await request<Array<{ id: string }>>(connection, "/api/query/sql", {
-    stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='d' LIMIT 1`,
+    stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='d' LIMIT 1`,
   })
   const docId =
     rows[0]?.id ??
     (await request<string>(connection, "/api/filetree/createDocWithMd", {
-      notebook: connection.notebookId,
+      notebook: notebookId,
       path: documentPath,
       markdown: "# Writing Improve",
     }))

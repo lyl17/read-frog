@@ -471,12 +471,13 @@ options:
       connectionTitle: 连接思源
       connectionDescription: 可以连接本机或远程思源；API Token 将用于向这个地址发送请求。
       destinationTitle: 选择生词保存位置
-      destinationDescription: 配置生词本位置和 Writing Improve 的独立笔记本。
+      destinationDescription: 分别设置生词和 Writing Improve 的笔记本及保存路径。
       endpoint: 思源 URL
       apiToken: API Token
       notebook: 笔记本
+      writingNotebook: Writing Improve 笔记本
       writingPath: Writing Improve 保存路径
-      writingPathHint: 保存在上方选中的思源笔记本内，默认 /Writing Improve；文档不存在时会自动创建。
+      writingPathHint: 保存到所选笔记本中的这个路径，默认 /Writing Improve；文档不存在时会自动创建。
       path: 保存路径
       pathHint: 路径下没有对应文档时，会自动新建。
       pathRequired: 请输入保存路径。

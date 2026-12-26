@@ -471,12 +471,13 @@ options:
       connectionTitle: Connect to SiYuan
       connectionDescription: Use a local or remote SiYuan instance. The token is sent to this address for API requests.
       destinationTitle: Choose where words go
-      destinationDescription: Configure the vocabulary location and a separate notebook for Writing Improve.
+      destinationDescription: Choose a notebook and save path separately for vocabulary and Writing Improve.
       endpoint: SiYuan URL
       apiToken: API token
       notebook: Notebook
+      writingNotebook: Writing Improve notebook
       writingPath: Writing Improve save path
-      writingPathHint: Saved inside the SiYuan notebook selected above. The document is created at this path if it does not exist.
+      writingPathHint: Saved in the selected notebook at this path. The document is created if it does not exist.
       path: Save path
       pathHint: A document is created at this path if it does not exist.
       pathRequired: Enter a save path.
