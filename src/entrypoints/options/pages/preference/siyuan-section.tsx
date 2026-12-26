@@ -17,6 +17,7 @@ import { ConfigSection } from "../../components/config-section"
 
 const DEFAULT_ENDPOINT = "http://127.0.0.1:6806"
 const DEFAULT_PATH = "/生词本"
+const DEFAULT_WRITING_PATH = "/Writing Improve"
 
 type ConnectionStatus = "idle" | "connecting" | "connected" | "failed" | "empty"
 type Feedback = "saved" | "saveFailed" | "connectFailed" | "noNotebooks" | "notebookMissing" | null
@@ -79,7 +80,7 @@ export function SiyuanSection() {
   const [endpoint, setEndpoint] = useState(DEFAULT_ENDPOINT)
   const [apiToken, setApiToken] = useState("")
   const [notebookId, setNotebookId] = useState("")
-  const [writingNotebookId, setWritingNotebookId] = useState("")
+  const [writingDocumentPath, setWritingDocumentPath] = useState(DEFAULT_WRITING_PATH)
   const [documentPath, setDocumentPath] = useState(DEFAULT_PATH)
   const [notebooks, setNotebooks] = useState<SiyuanNotebook[]>([])
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("idle")
@@ -110,7 +111,7 @@ export function SiyuanSection() {
         setEndpoint(connection.endpoint)
         setApiToken(connection.apiToken)
         setNotebookId(connection.notebookId)
-        setWritingNotebookId(connection.writingNotebookId ?? "")
+        setWritingDocumentPath(connection.writingDocumentPath || DEFAULT_WRITING_PATH)
         setDocumentPath(connection.documentPath || DEFAULT_PATH)
 
         const savedEndpoint = normalizeEndpoint(connection.endpoint)
@@ -127,14 +128,6 @@ export function SiyuanSection() {
             (notebook) => notebook.id === connection.notebookId,
           )
           setNotebookId(selectedNotebookExists ? connection.notebookId : (found[0]?.id ?? ""))
-          const selectedWritingNotebookExists = found.some(
-            (notebook) => notebook.id === connection.writingNotebookId,
-          )
-          setWritingNotebookId(
-            selectedWritingNotebookExists
-              ? (connection.writingNotebookId ?? "")
-              : (found.find((notebook) => notebook.name === "Writing Improve")?.id ?? ""),
-          )
           setConnectionStatus(found.length > 0 ? "connected" : "empty")
           if (found.length === 0) setFeedback("noNotebooks")
           else if (!selectedNotebookExists) setFeedback("notebookMissing")
@@ -153,7 +146,6 @@ export function SiyuanSection() {
     setConnectionStatus("idle")
     setNotebooks([])
     setNotebookId("")
-    setWritingNotebookId("")
     setFeedback(null)
   }
 
@@ -171,7 +163,6 @@ export function SiyuanSection() {
       })
       setNotebooks(found)
       setNotebookId(found[0]?.id ?? "")
-      setWritingNotebookId(found.find((notebook) => notebook.name === "Writing Improve")?.id ?? "")
       setConnectionStatus(found.length > 0 ? "connected" : "empty")
       if (found.length === 0) setFeedback("noNotebooks")
     } catch {
@@ -183,14 +174,23 @@ export function SiyuanSection() {
   }
 
   const save = async () => {
-    if (!normalizedEndpoint || !apiToken.trim() || !notebookId || !documentPath.trim()) return
+    if (
+      !normalizedEndpoint ||
+      !apiToken.trim() ||
+      !notebookId ||
+      !documentPath.trim() ||
+      !writingDocumentPath.trim()
+    )
+      return
     setIsSaving(true)
     setFeedback(null)
     const connection: SiyuanConnection = {
       endpoint: normalizedEndpoint,
       apiToken: apiToken.trim(),
       notebookId,
-      writingNotebookId: writingNotebookId || undefined,
+      writingDocumentPath: writingDocumentPath.trim().startsWith("/")
+        ? writingDocumentPath.trim()
+        : `/${writingDocumentPath.trim()}`,
       documentPath: documentPath.trim().startsWith("/")
         ? documentPath.trim()
         : `/${documentPath.trim()}`,
@@ -246,6 +246,7 @@ export function SiyuanSection() {
       apiToken.trim() &&
       notebookId &&
       documentPath.trim() &&
+      writingDocumentPath.trim() &&
       connectionStatus === "connected",
     ) &&
     !isSaving &&
@@ -340,29 +341,6 @@ export function SiyuanSection() {
             </label>
           </div>
 
-          <label className="mt-4 flex max-w-xl flex-col gap-1.5 text-sm font-medium">
-            {i18n.t("options.preference.siyuan.writingNotebook")}
-            <select
-              className="h-9 rounded-lg border border-input bg-background px-3 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
-              value={writingNotebookId}
-              disabled={connectionStatus !== "connected" || notebooks.length === 0}
-              onChange={(event) => {
-                setWritingNotebookId(event.currentTarget.value)
-                setFeedback(null)
-              }}
-            >
-              <option value="">{i18n.t("options.preference.siyuan.writingNotebookAuto")}</option>
-              {notebooks.map((notebook) => (
-                <option key={notebook.id} value={notebook.id}>
-                  {notebook.name}
-                </option>
-              ))}
-            </select>
-            <span className="text-xs font-normal text-muted-foreground">
-              {i18n.t("options.preference.siyuan.writingNotebookHint")}
-            </span>
-          </label>
-
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button
               type="button"
@@ -433,6 +411,22 @@ export function SiyuanSection() {
               </span>
             </label>
           </div>
+
+          <label className="mt-4 flex max-w-xl flex-col gap-1.5 text-sm font-medium">
+            {i18n.t("options.preference.siyuan.writingPath")}
+            <Input
+              value={writingDocumentPath}
+              placeholder={DEFAULT_WRITING_PATH}
+              aria-invalid={connectionStatus === "connected" && !writingDocumentPath.trim()}
+              onChange={(event) => {
+                setWritingDocumentPath(event.currentTarget.value)
+                setFeedback(null)
+              }}
+            />
+            <span className="text-xs font-normal text-muted-foreground">
+              {i18n.t("options.preference.siyuan.writingPathHint")}
+            </span>
+          </label>
 
           <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border/70 pt-4">
             <Button type="button" disabled={!canSave} onClick={() => void save()}>

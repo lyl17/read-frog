@@ -475,9 +475,8 @@ options:
       endpoint: 思源 URL
       apiToken: API Token
       notebook: 笔记本
-      writingNotebook: Writing Improve 笔记本
-      writingNotebookAuto: 自动使用或创建「Writing Improve」笔记本
-      writingNotebookHint: 留空时会优先使用同名笔记本；没有时在第一次保存时自动创建。也可以在这里指定已有笔记本。
+      writingPath: Writing Improve 保存路径
+      writingPathHint: 保存在上方选中的思源笔记本内，默认 /Writing Improve；文档不存在时会自动创建。
       path: 保存路径
       pathHint: 路径下没有对应文档时，会自动新建。
       pathRequired: 请输入保存路径。
@@ -2007,7 +2006,7 @@ action:
   saveToSiyuanFailed: 保存到思源失败，请检查连接设置
   saveToSiyuanConfigure: 打开设置
   saveWritingImproveToSiyuan: 保存到思源
-  saveWritingImproveToSiyuanDone: 写作润色结果已保存到思源的「Writing Improve」笔记本
+  saveWritingImproveToSiyuanDone: 写作润色结果已保存到思源
   saveWritingImproveToSiyuanFailed: 保存写作润色结果到思源失败，请检查连接设置
   saveToNotebaseSaving: 保存中...
   saveToNotebaseSuccess: 已保存到笔记库

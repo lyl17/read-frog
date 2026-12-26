@@ -6,7 +6,7 @@ export interface SiyuanConnection {
   apiToken: string
   notebookId: string
   documentPath: string
-  writingNotebookId?: string
+  writingDocumentPath?: string
 }
 
 export const SIYUAN_CONNECTION_STORAGE_KEY = "readFrogSiyuanConnection"
@@ -82,23 +82,6 @@ export async function listSiyuanNotebooks(
     "/api/notebook/lsNotebooks",
   )
   return data.notebooks.filter((notebook) => !notebook.closed)
-}
-
-async function getOrCreateWritingNotebook(connection: SiyuanConnection) {
-  if (connection.writingNotebookId) return connection.writingNotebookId
-
-  const notebooks = await listSiyuanNotebooks(connection)
-  const notebook =
-    notebooks.find((item) => item.name === "Writing Improve") ??
-    (
-      await request<{ notebook: SiyuanNotebook }>(connection, "/api/notebook/createNotebook", {
-        name: "Writing Improve",
-      })
-    ).notebook
-
-  connection.writingNotebookId = notebook.id
-  await storage.setItem(`local:${SIYUAN_CONNECTION_STORAGE_KEY}`, connection)
-  return notebook.id
 }
 
 function sqlQuote(value: string) {
@@ -324,20 +307,18 @@ export async function saveWritingImproveToSiyuan(
   entry: SiyuanWritingImproveEntry,
 ) {
   if (!entry.original.trim() && !entry.improved.trim()) throw new Error("Writing result is empty")
-  const notebookId = await getOrCreateWritingNotebook(connection)
-  const writingConnection = { ...connection, notebookId }
-  const documentPath = "/Writing Improve"
-  const rows = await request<Array<{ id: string }>>(writingConnection, "/api/query/sql", {
-    stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='d' LIMIT 1`,
+  const documentPath = normalizeDocumentPath(connection.writingDocumentPath || "/Writing Improve")
+  const rows = await request<Array<{ id: string }>>(connection, "/api/query/sql", {
+    stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='d' LIMIT 1`,
   })
   const docId =
     rows[0]?.id ??
-    (await request<string>(writingConnection, "/api/filetree/createDocWithMd", {
-      notebook: notebookId,
+    (await request<string>(connection, "/api/filetree/createDocWithMd", {
+      notebook: connection.notebookId,
       path: documentPath,
       markdown: "# Writing Improve",
     }))
-  await appendMarkdown(writingConnection, docId, writingImproveMarkdown(entry))
+  await appendMarkdown(connection, docId, writingImproveMarkdown(entry))
 }
 
 async function tagTermBlocks(connection: SiyuanConnection, ids: string[], key: string) {

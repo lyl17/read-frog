@@ -475,9 +475,8 @@ options:
       endpoint: SiYuan URL
       apiToken: API token
       notebook: Notebook
-      writingNotebook: Writing Improve notebook
-      writingNotebookAuto: Use or create “Writing Improve” automatically
-      writingNotebookHint: Leave this empty to reuse a notebook with that name, or create it on the first save. You can also choose an existing notebook.
+      writingPath: Writing Improve save path
+      writingPathHint: Saved inside the SiYuan notebook selected above. The document is created at this path if it does not exist.
       path: Save path
       pathHint: A document is created at this path if it does not exist.
       pathRequired: Enter a save path.
@@ -2144,7 +2143,7 @@ action:
   saveToSiyuanFailed: Couldn't save to SiYuan. Check its connection settings.
   saveToSiyuanConfigure: Open settings
   saveWritingImproveToSiyuan: Save to SiYuan
-  saveWritingImproveToSiyuanDone: Writing improvement saved to the “Writing Improve” SiYuan notebook
+  saveWritingImproveToSiyuanDone: Writing improvement saved to SiYuan
   saveWritingImproveToSiyuanFailed: Couldn't save the writing improvement to SiYuan. Check its connection settings.
   saveToNotebaseSaving: Saving...
   saveToNotebaseSuccess: Saved to Notebase
