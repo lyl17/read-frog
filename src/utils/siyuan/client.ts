@@ -293,26 +293,77 @@ async function appendMarkdown(connection: SiyuanConnection, parentID: string, ma
   return ids
 }
 
+function cleanWritingText(value: string) {
+  return value
+    .replace(/&(?:#x0*20|#32|nbsp);/giu, " ")
+    .replace(/\r\n?/gu, "\n")
+    .trim()
+}
+
+function writingTextMarkdown(value: string) {
+  return cleanWritingText(value)
+    .split("\n")
+    .map((line) => markdownEscape(line.trim()))
+    .filter(Boolean)
+    .join("\n\n")
+}
+
+function writingAnnotationsMarkdown(value: string) {
+  const cleaned = cleanWritingText(value)
+  try {
+    const parsed: unknown = JSON.parse(cleaned)
+    if (Array.isArray(parsed)) {
+      const items = parsed.flatMap((item) => {
+        if (typeof item !== "object" || item === null) return []
+        const text = "text" in item && typeof item.text === "string" ? item.text.trim() : ""
+        const fix = "fix" in item && typeof item.fix === "string" ? item.fix.trim() : ""
+        const note = "note" in item && typeof item.note === "string" ? item.note.trim() : ""
+        if (!text && !fix && !note) return []
+        const change = fix
+          ? markdownEscape(text || "原文") + " → " + markdownEscape(fix)
+          : markdownEscape(text || note)
+        const explanation = fix && note ? "：" + markdownEscape(note) : ""
+        return ["- **" + change + "**" + explanation]
+      })
+      if (items.length > 0) return items.join("\n")
+    }
+  } catch {
+    // Plain text annotations remain readable when an action does not return JSON.
+  }
+  return writingTextMarkdown(cleaned)
+}
+
+function writingImproveTimestamp(date: Date) {
+  const pad = (value: number) => String(value).padStart(2, "0")
+  return (
+    date.getFullYear() +
+    "年" +
+    (date.getMonth() + 1) +
+    "月" +
+    date.getDate() +
+    "日 " +
+    pad(date.getHours()) +
+    ":" +
+    pad(date.getMinutes())
+  )
+}
+
 function writingImproveMarkdown(entry: SiyuanWritingImproveEntry) {
-  const preserveLines = (value: string) =>
-    value
-      .trim()
-      .split(/\r?\n/u)
-      .map((line) => markdownEscape(line))
-      .join("  \n")
-  const lines = [`### ${new Date().toLocaleString()}`]
-  if (entry.original.trim()) lines.push(`**原文**\n${preserveLines(entry.original)}`)
-  if (entry.setting?.trim()) lines.push(`**写作目标**\n${preserveLines(entry.setting)}`)
-  if (entry.annotations?.trim()) lines.push(`**修改说明**\n${preserveLines(entry.annotations)}`)
-  if (entry.improved.trim()) lines.push(`**润色版本**\n${preserveLines(entry.improved)}`)
-  if (entry.summary?.trim()) lines.push(`**总结**\n${preserveLines(entry.summary)}`)
+  const lines = ["## " + writingImproveTimestamp(new Date())]
+  if (entry.original.trim()) lines.push("### 原文\n" + writingTextMarkdown(entry.original))
+  if (entry.setting?.trim()) lines.push("### 写作目标\n" + writingTextMarkdown(entry.setting))
+  if (entry.annotations?.trim()) {
+    lines.push("### 修改说明\n" + writingAnnotationsMarkdown(entry.annotations))
+  }
+  if (entry.improved.trim()) lines.push("### 润色版本\n" + writingTextMarkdown(entry.improved))
+  if (entry.summary?.trim()) lines.push("### 总结\n" + writingTextMarkdown(entry.summary))
   if (entry.sourceTitle || entry.sourceUrl) {
     const source = entry.sourceTitle ? markdownEscape(entry.sourceTitle) : "原文页面"
     const url = entry.sourceUrl?.trim()
     lines.push(
       url
-        ? `[来源：${source}](<${url.replaceAll(" ", "%20").replaceAll(">", "%3E")}>)`
-        : `**来源**\n${source}`,
+        ? "### 来源\n[" + source + "](<" + url.replaceAll(" ", "%20").replaceAll(">", "%3E") + ">)"
+        : "### 来源\n" + source,
     )
   }
   return lines.join("\n\n")

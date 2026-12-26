@@ -82,4 +82,52 @@ describe("saveWritingImproveToSiyuan", () => {
 
     expect(paths).toEqual(["/api/query/sql", "/api/block/appendBlock"])
   })
+
+  it("writes clean headings and turns JSON annotations into readable corrections", async () => {
+    let savedMarkdown = ""
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const path = new URL(requestUrl(url)).pathname
+        const body = JSON.parse(init?.body as string) as Record<string, unknown>
+        const data =
+          path === "/api/query/sql"
+            ? [{ id: "existing-writing-doc" }]
+            : ((savedMarkdown = String(body.data)), [{ doOperations: [{ id: "entry-block-id" }] }])
+        return new Response(JSON.stringify({ code: 0, msg: "", data }), { status: 200 })
+      }),
+    )
+
+    await saveWritingImproveToSiyuan(connection, {
+      original: "&#x20;how does Jensen think about CUDA?",
+      setting: "日常交流 · 科技问题",
+      annotations: JSON.stringify([
+        {
+          text: "how does Jensen think cuda‘s future",
+          type: "error",
+          note: "think 后面要用 about。",
+          fix: "how does Jensen think about CUDA's future",
+        },
+        {
+          text: "ai codeing",
+          type: "error",
+          note: "coding 拼写错误。",
+          fix: "AI coding",
+        },
+      ]),
+      improved: "&#x20;How does Jensen think about CUDA's future?",
+      summary: "句子主意表达得很清楚。",
+    })
+
+    expect(savedMarkdown).toMatch(/^## \d{4}年\d{1,2}月\d{1,2}日 \d{2}:\d{2}/u)
+    expect(savedMarkdown).toContain("### 原文\nhow does Jensen think about CUDA?")
+    expect(savedMarkdown).toContain(
+      "- **how does Jensen think cuda‘s future → how does Jensen think about CUDA's future**：think 后面要用 about。",
+    )
+    expect(savedMarkdown).toContain("- **ai codeing → AI coding**：coding 拼写错误。")
+    expect(savedMarkdown).toContain("### 润色版本\nHow does Jensen think about CUDA's future?")
+    expect(savedMarkdown).not.toContain("&#x20;")
+    expect(savedMarkdown).not.toContain('"type":"error"')
+    expect(savedMarkdown).not.toContain("\\\n")
+  })
 })
