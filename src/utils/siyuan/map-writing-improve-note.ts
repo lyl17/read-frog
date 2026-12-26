@@ -40,6 +40,7 @@ export function mapWritingImproveNoteToSiyuan(
     annotations: fieldValue(action, note, "improve-writing-annotations", 2),
     improved: fieldValue(action, note, "improve-writing-improved", 3),
     summary: fieldValue(action, note, "improve-writing-summary", 4),
+    learningNotes: fieldValue(action, note, "improve-writing-learning", 5),
     sourceTitle: source?.title,
     sourceUrl: source && "url" in source ? source.url : undefined,
   }

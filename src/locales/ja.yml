@@ -1170,6 +1170,7 @@ options:
           fieldAnnotations: "添削"
           fieldImproved: "修正後"
           fieldSummary: "総評"
+          fieldLearning: "表現・文型メモ"
           types:
             spelling: "表記"
             grammar: "文法"

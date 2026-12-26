@@ -1170,6 +1170,7 @@ options:
           fieldAnnotations: "İşaretler"
           fieldImproved: "Düzeltilmiş metin"
           fieldSummary: "Özet"
+          fieldLearning: "Kalıplar ve cümle yapıları"
           types:
             spelling: "Yazım"
             grammar: "Dil bilgisi"

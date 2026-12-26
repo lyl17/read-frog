@@ -117,6 +117,8 @@ describe("saveWritingImproveToSiyuan", () => {
       ]),
       improved: "&#x20;How does Jensen think about CUDA's future?",
       summary: "句子主意表达得很清楚。",
+      learningNotes:
+        "think about + noun — 询问对某事的看法。\n例：What do you think about this plan?（你觉得这个计划怎么样？）",
     })
 
     expect(savedMarkdown).toMatch(/^## \d{4}年\d{1,2}月\d{1,2}日 \d{2}:\d{2}/u)
@@ -126,6 +128,8 @@ describe("saveWritingImproveToSiyuan", () => {
     )
     expect(savedMarkdown).toContain("- **ai codeing → AI coding**：coding 拼写错误。")
     expect(savedMarkdown).toContain("### 润色版本\nHow does Jensen think about CUDA's future?")
+    expect(savedMarkdown).toContain("### 搭配与句式积累")
+    expect(savedMarkdown).toContain("think about \\+ noun")
     expect(savedMarkdown).not.toContain("&#x20;")
     expect(savedMarkdown).not.toContain('"type":"error"')
     expect(savedMarkdown).not.toContain("\\\n")

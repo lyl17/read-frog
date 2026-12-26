@@ -38,6 +38,7 @@ export interface SiyuanWritingImproveEntry {
   annotations?: string
   improved: string
   summary?: string
+  learningNotes?: string
   sourceTitle?: string
   sourceUrl?: string
 }
@@ -357,6 +358,9 @@ function writingImproveMarkdown(entry: SiyuanWritingImproveEntry) {
   }
   if (entry.improved.trim()) lines.push("### 润色版本\n" + writingTextMarkdown(entry.improved))
   if (entry.summary?.trim()) lines.push("### 总结\n" + writingTextMarkdown(entry.summary))
+  if (entry.learningNotes?.trim()) {
+    lines.push("### 搭配与句式积累\n" + writingTextMarkdown(entry.learningNotes))
+  }
   if (entry.sourceTitle || entry.sourceUrl) {
     const source = entry.sourceTitle ? markdownEscape(entry.sourceTitle) : "原文页面"
     const url = entry.sourceUrl?.trim()

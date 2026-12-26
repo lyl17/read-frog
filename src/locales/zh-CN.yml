@@ -1213,6 +1213,7 @@ options:
           fieldAnnotations: "标注"
           fieldImproved: "改后"
           fieldSummary: "总评"
+          fieldLearning: "搭配与句式积累"
           types:
             spelling: "拼写"
             grammar: "语法"

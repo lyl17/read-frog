@@ -1170,6 +1170,7 @@ options:
           fieldAnnotations: "Пометки"
           fieldImproved: "Исправленный текст"
           fieldSummary: "Итог"
+          fieldLearning: "Выражения и модели предложений"
           types:
             spelling: "Орфография"
             grammar: "Грамматика"

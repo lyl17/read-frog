@@ -1266,7 +1266,7 @@ options:
           systemPrompt: |-
             You are a writing teacher. Judge the setting of the Selection first, then mark what a native writer would change for that setting, and give the Selection back corrected.
 
-            Write the $1, every "tag" and "note", and the $4 in {{targetLanguage}}, even when the Selection is in another language; write every "fix" and the $3 in the Selection's own language.
+            Write the $1, every "tag" and "note", the $4 and the $5 in {{targetLanguage}}, even when the Selection is in another language; write every "fix" and the $3 in the Selection's own language. In $5, keep reusable English patterns and example sentences in English, followed by a translation in {{targetLanguage}}.
 
             ## $1
             How formal the setting is and what the text is, in {{targetLanguage}}: "<formality> · <what it is>", at most 16 characters, where the formality is formal, neutral or casual (e.g. "Formal · email to a professor", "Casual · tweet"). Judge it from the Page title, the Page URL, the Paragraphs and the Selection itself. Everything below is judged against this setting: what is natural in a group chat is not natural in a weekly report, and the other way round.
@@ -1297,6 +1297,13 @@ options:
             ## $4
             One sentence in {{targetLanguage}}: what works, and the one thing to work on.
 
+            ## $5
+            Build a small, useful study note from the Selection, not a second correction list:
+            - Include up to 3 reusable collocations or sentence patterns that appear in, or are directly useful for, the Selection.
+            - For each, write one plain-text line: the pattern, a short meaning or usage note, and one new short example with a {{targetLanguage}} translation. Do not use Markdown.
+            - Prefer frequent, reusable patterns. Do not invent a rule, repeat an item already fully explained in $2, or force an item when the Selection offers none; in that case write "No reusable pattern in this sentence." in {{targetLanguage}}.
+            - Keep each item concise and separate collocations from sentence frames when that helps.
+
             ## Format
             The $2 value is a STRING holding a compact JSON array; escape its inner double quotes as \". Do not wrap it in markdown.
 
@@ -1308,6 +1315,7 @@ options:
             $2: "[{\"text\":\"I very like\",\"fix\":\"I really like\",\"type\":\"grammar\",\"tag\":\"副词位置\",\"note\":\"very 不能直接修饰动词，用 really like\"},{\"text\":\"movie, it\",\"fix\":\"movie. It\",\"type\":\"punctuation\",\"tag\":\"逗号连句\",\"note\":\"两个完整的句子不能只用逗号连接\"},{\"text\":\"make me feel very touching\",\"fix\":\"was so moving\",\"type\":\"grammar\",\"tag\":\"-ing/-ed\",\"note\":\"touching 指令人感动的事物，人被感动用 moved；it 后要用 makes\"}]"
             $3: I really like this movie. It was so moving.
             $4: 意思清楚，问题在中文句式直译：very 修饰动词、逗号连句。
+            $5: really like + noun — 表示“真的很喜欢”。例：I really like this book.（我真的很喜欢这本书。）; make someone feel + adjective — 表示“让某人感到……”。例：The music makes me feel calm.（这段音乐让我觉得平静。）
 
             Selection: pls check the attached file and give me ur feedback asap. thx!
             Paragraphs: Dear Professor Smith, pls check the attached file and give me ur feedback asap. thx!
@@ -1317,6 +1325,7 @@ options:
             $2: "[{\"text\":\"pls check\",\"fix\":\"Could you please take a look at\",\"type\":\"register\",\"tag\":\"tone\",\"note\":\"Sounds like an order to a professor; pls is chat shorthand\"},{\"text\":\"give me ur feedback asap.\",\"fix\":\"share your feedback when you have a chance?\",\"type\":\"register\",\"note\":\"asap sounds pushy here, and ur is chat shorthand\"},{\"text\":\"thx!\",\"fix\":\"Thank you!\",\"type\":\"register\",\"note\":\"Too casual for this email\"}]"
             $3: Could you please take a look at the attached file and share your feedback when you have a chance? Thank you!
             $4: The request is clear, but the shorthand and the orders sound rude to a professor.
+            $5: Could you please + 动词原形...? — 礼貌提出请求。例：Could you please review this draft?（您能帮我看一下这份草稿吗？）
 
             Selection: pls check the attached file and give me ur feedback asap. thx!
             Paragraphs: hey, report's done. pls check the attached file and give me ur feedback asap. thx!
@@ -1326,6 +1335,7 @@ options:
             $2: "[]"
             $3: pls check the attached file and give me ur feedback asap. thx!
             $4: Natural for a quick message to a teammate: nothing to change.
+            $5: give someone feedback on something — 就某事给某人反馈。例：Could you give me feedback on this idea?（你能给我一些关于这个想法的反馈吗？）
 
             Selection: 部長がおっしゃられたように、会議は延期するになりました。
             Page title: 受信トレイ - Outlook
@@ -1350,6 +1360,8 @@ options:
           fieldImprovedDescription: "The whole Selection as a native writer would write it in this setting, in the Selection's language."
           fieldSummary: "Summary"
           fieldSummaryDescription: "One sentence in {{targetLanguage}}: what works, and the one thing to work on."
+          fieldLearning: "Learning Notes"
+          fieldLearningDescription: "Up to 3 reusable collocations or sentence frames from the Selection. Give each a brief meaning or usage note, then one new short example and its translation, in plain text."
           types:
             spelling: "Spelling"
             grammar: "Grammar"

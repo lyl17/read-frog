@@ -1178,6 +1178,7 @@ options:
           fieldAnnotations: "標註"
           fieldImproved: "修改後"
           fieldSummary: "總評"
+          fieldLearning: "搭配與句型積累"
           types:
             spelling: "拼寫"
             grammar: "文法"

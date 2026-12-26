@@ -160,19 +160,26 @@ export function createImproveWritingDefinition(providerId: string): CustomAction
   const annotations = i18n.t(`${IW_PREFIX}.fieldAnnotations`)
   const improved = i18n.t(`${IW_PREFIX}.fieldImproved`)
   const summary = i18n.t(`${IW_PREFIX}.fieldSummary`)
+  const learning = i18n.t(`${IW_PREFIX}.fieldLearning`)
+  const systemPrompt = i18n.t(`${IW_PREFIX}.systemPrompt`, [
+    setting,
+    annotations,
+    improved,
+    summary,
+    learning,
+  ])
   return {
     id: getRandomUUID(),
     name: i18n.t(`${IW_PREFIX}.name`),
     enabled: true,
     icon: IMPROVE_WRITING_ICON,
     providerId,
-    systemPrompt: i18n.t(`${IW_PREFIX}.systemPrompt`, [setting, annotations, improved, summary]),
+    systemPrompt,
     prompt: i18n.t(`${IW_PREFIX}.prompt`),
     // In the order the card fills: the writer's own text (the selection, which
-    // the model does not write, kept so "save to notebase" stores it), the
-    // setting the model judges everything by, the marks (a JSON array inside a
-    // string field, like Sentence Analysis's), the rewrite, and the one-line
-    // summary.
+    // the model does not write, kept so SiYuan saves it), the setting, the
+    // marks (a JSON array inside a string field, like Sentence Analysis's),
+    // the rewrite, the summary, and reusable learning notes.
     outputSchema: [
       createSelectionOutputField(i18n.t(`${IW_PREFIX}.fieldOriginal`), "improve-writing-original"),
       createOutputSchemaField(
@@ -198,6 +205,12 @@ export function createImproveWritingDefinition(providerId: string): CustomAction
         "string",
         i18n.t(`${IW_PREFIX}.fieldSummaryDescription`),
         "improve-writing-summary",
+      ),
+      createOutputSchemaField(
+        learning,
+        "string",
+        i18n.t(`${IW_PREFIX}.fieldLearningDescription`),
+        "improve-writing-learning",
       ),
     ],
   }

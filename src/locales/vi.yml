@@ -1170,6 +1170,7 @@ options:
           fieldAnnotations: "Chú thích"
           fieldImproved: "Bản đã sửa"
           fieldSummary: "Nhận xét"
+          fieldLearning: "Cụm từ và mẫu câu"
           types:
             spelling: "Chính tả"
             grammar: "Ngữ pháp"

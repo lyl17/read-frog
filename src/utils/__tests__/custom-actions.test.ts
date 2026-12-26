@@ -73,6 +73,7 @@ describe("selection toolbar built-in actions", () => {
       "default-improve-writing-annotations",
       "default-improve-writing-improved",
       "default-improve-writing-summary",
+      "default-improve-writing-learning",
     ])
     expect(action?.layout).toContain("default-improve-writing-annotations")
 

@@ -125,6 +125,7 @@ describe("custom action template layouts", () => {
       ["improve-writing-annotations", "string"],
       ["improve-writing-improved", "string"],
       ["improve-writing-summary", "string"],
+      ["improve-writing-learning", "string"],
     ])
     // i18n is mocked to return the key, so this checks the wiring, not the text.
     const prefix = "options.selectionToolbar.customActions.templates.improveWriting"

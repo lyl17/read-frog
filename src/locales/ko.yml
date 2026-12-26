@@ -1170,6 +1170,7 @@ options:
           fieldAnnotations: "첨삭"
           fieldImproved: "고친 글"
           fieldSummary: "총평"
+          fieldLearning: "표현과 문장 패턴"
           types:
             spelling: "맞춤법"
             grammar: "문법"
