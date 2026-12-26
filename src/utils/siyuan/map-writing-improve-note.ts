@@ -7,17 +7,24 @@ function fieldValue(
   action: SelectionToolbarCustomAction,
   note: Record<string, unknown>,
   suffix: string,
+  fieldIndex: number,
 ) {
-  const field = action.outputSchema.find((candidate) => candidate.id.endsWith(suffix))
+  const field =
+    action.outputSchema.find((candidate) => candidate.id.toLowerCase().endsWith(suffix)) ??
+    action.outputSchema[fieldIndex]
   const value = field ? note[field.name] : undefined
   return typeof value === "string" ? value.trim() : ""
 }
 
 export function isWritingImproveAction(action: SelectionToolbarCustomAction) {
+  const normalizedName = action.name.trim().toLocaleLowerCase().replace(/\s+/gu, " ")
   return (
     action.id === BUILT_IN_IMPROVE_WRITING_ACTION_ID ||
-    action.name === "Improve Writing" ||
-    action.outputSchema.some((field) => field.id.endsWith("improve-writing-improved"))
+    normalizedName.includes("improve writing") ||
+    normalizedName.includes("writing improve") ||
+    normalizedName.includes("改善写作") ||
+    normalizedName.includes("写作润色") ||
+    action.outputSchema.some((field) => field.id.toLowerCase().endsWith("improve-writing-improved"))
   )
 }
 
@@ -28,11 +35,11 @@ export function mapWritingImproveNoteToSiyuan(
 ): SiyuanWritingImproveEntry {
   const source = origin && "title" in origin ? origin : null
   return {
-    original: fieldValue(action, note, "improve-writing-original"),
-    setting: fieldValue(action, note, "improve-writing-setting"),
-    annotations: fieldValue(action, note, "improve-writing-annotations"),
-    improved: fieldValue(action, note, "improve-writing-improved"),
-    summary: fieldValue(action, note, "improve-writing-summary"),
+    original: fieldValue(action, note, "improve-writing-original", 0),
+    setting: fieldValue(action, note, "improve-writing-setting", 1),
+    annotations: fieldValue(action, note, "improve-writing-annotations", 2),
+    improved: fieldValue(action, note, "improve-writing-improved", 3),
+    summary: fieldValue(action, note, "improve-writing-summary", 4),
     sourceTitle: source?.title,
     sourceUrl: source && "url" in source ? source.url : undefined,
   }
