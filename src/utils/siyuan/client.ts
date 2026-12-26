@@ -223,17 +223,31 @@ function entryMarkdown(entry: SiyuanVocabularyEntry) {
   return lines.join("\n\n")
 }
 
-async function getVocabularyDocumentId(connection: SiyuanConnection) {
-  const documentPath = normalizeDocumentPath(connection.documentPath)
+async function getOrCreateDocumentId(
+  connection: SiyuanConnection,
+  notebookId: string,
+  path: string,
+  title: string,
+) {
+  const documentPath = normalizeDocumentPath(path)
   const rows = await request<Array<{ id: string }>>(connection, "/api/query/sql", {
-    stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='d' LIMIT 1`,
+    stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='d' LIMIT 1`,
   })
   if (rows[0]?.id) return rows[0].id
   return await request<string>(connection, "/api/filetree/createDocWithMd", {
-    notebook: connection.notebookId,
+    notebook: notebookId,
     path: documentPath,
-    markdown: "# 生词库",
+    markdown: `# ${title}`,
   })
+}
+
+async function getVocabularyDocumentId(connection: SiyuanConnection) {
+  return await getOrCreateDocumentId(
+    connection,
+    connection.notebookId,
+    connection.documentPath,
+    "生词库",
+  )
 }
 
 async function findTermBlocks(connection: SiyuanConnection, key: string, term: string) {
@@ -313,16 +327,7 @@ export async function saveWritingImproveToSiyuan(
   const documentPath = normalizeDocumentPath(connection.writingDocumentPath || "/Writing Improve")
   let docId: string
   try {
-    const rows = await request<Array<{ id: string }>>(connection, "/api/query/sql", {
-      stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='d' LIMIT 1`,
-    })
-    docId =
-      rows[0]?.id ??
-      (await request<string>(connection, "/api/filetree/createDocWithMd", {
-        notebook: notebookId,
-        path: documentPath,
-        markdown: "# Writing Improve",
-      }))
+    docId = await getOrCreateDocumentId(connection, notebookId, documentPath, "Writing Improve")
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
     throw new Error(
