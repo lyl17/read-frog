@@ -1,6 +1,7 @@
 import type { NoteOriginInput } from "@read-frog/definitions"
 import type { SiyuanWritingImproveEntry } from "./client"
 import type { SelectionToolbarCustomAction } from "@/types/config/selection-toolbar"
+import { BUILT_IN_IMPROVE_WRITING_ACTION_ID } from "@/utils/constants/custom-action"
 
 function fieldValue(
   action: SelectionToolbarCustomAction,
@@ -13,7 +14,11 @@ function fieldValue(
 }
 
 export function isWritingImproveAction(action: SelectionToolbarCustomAction) {
-  return action.outputSchema.some((field) => field.id.endsWith("improve-writing-improved"))
+  return (
+    action.id === BUILT_IN_IMPROVE_WRITING_ACTION_ID ||
+    action.name === "Improve Writing" ||
+    action.outputSchema.some((field) => field.id.endsWith("improve-writing-improved"))
+  )
 }
 
 export function mapWritingImproveNoteToSiyuan(

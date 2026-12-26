@@ -466,15 +466,18 @@ options:
         title: 目标语言
         description: 网页译文使用的语言。
     siyuan:
-      title: 思源生词本
-      description: 把查到的生词和阅读语境保存到思源。API Token 保存在本浏览器，只会发送到你填写的思源地址。
+      title: 思源保存
+      description: 将生词和 Writing Improve 的润色结果保存到思源。API Token 保存在本浏览器，只会发送到你填写的思源地址。
       connectionTitle: 连接思源
       connectionDescription: 可以连接本机或远程思源；API Token 将用于向这个地址发送请求。
       destinationTitle: 选择生词保存位置
-      destinationDescription: 重复的词条会合并到一起；新例句会追加到已有词条下。
+      destinationDescription: 配置生词本位置和 Writing Improve 的独立笔记本。
       endpoint: 思源 URL
       apiToken: API Token
       notebook: 笔记本
+      writingNotebook: Writing Improve 笔记本
+      writingNotebookAuto: 自动使用或创建「Writing Improve」笔记本
+      writingNotebookHint: 留空时会优先使用同名笔记本；没有时在第一次保存时自动创建。也可以在这里指定已有笔记本。
       path: 保存路径
       pathHint: 路径下没有对应文档时，会自动新建。
       pathRequired: 请输入保存路径。

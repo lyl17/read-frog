@@ -466,15 +466,18 @@ options:
         title: Target language
         description: The language pages are translated into.
     siyuan:
-      title: SiYuan vocabulary
-      description: Send words and their reading context to SiYuan. Your API token is stored in this browser and is sent only to the URL you configure.
+      title: SiYuan destinations
+      description: Save vocabulary and Writing Improve results to SiYuan. Your API token is stored in this browser and is sent only to the URL you configure.
       connectionTitle: Connect to SiYuan
       connectionDescription: Use a local or remote SiYuan instance. The token is sent to this address for API requests.
       destinationTitle: Choose where words go
-      destinationDescription: Repeated words stay together; new example sentences are added to the existing entry.
+      destinationDescription: Configure the vocabulary location and a separate notebook for Writing Improve.
       endpoint: SiYuan URL
       apiToken: API token
       notebook: Notebook
+      writingNotebook: Writing Improve notebook
+      writingNotebookAuto: Use or create “Writing Improve” automatically
+      writingNotebookHint: Leave this empty to reuse a notebook with that name, or create it on the first save. You can also choose an existing notebook.
       path: Save path
       pathHint: A document is created at this path if it does not exist.
       pathRequired: Enter a save path.

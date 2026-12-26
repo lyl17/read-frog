@@ -79,6 +79,7 @@ export function SiyuanSection() {
   const [endpoint, setEndpoint] = useState(DEFAULT_ENDPOINT)
   const [apiToken, setApiToken] = useState("")
   const [notebookId, setNotebookId] = useState("")
+  const [writingNotebookId, setWritingNotebookId] = useState("")
   const [documentPath, setDocumentPath] = useState(DEFAULT_PATH)
   const [notebooks, setNotebooks] = useState<SiyuanNotebook[]>([])
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("idle")
@@ -109,6 +110,7 @@ export function SiyuanSection() {
         setEndpoint(connection.endpoint)
         setApiToken(connection.apiToken)
         setNotebookId(connection.notebookId)
+        setWritingNotebookId(connection.writingNotebookId ?? "")
         setDocumentPath(connection.documentPath || DEFAULT_PATH)
 
         const savedEndpoint = normalizeEndpoint(connection.endpoint)
@@ -125,6 +127,14 @@ export function SiyuanSection() {
             (notebook) => notebook.id === connection.notebookId,
           )
           setNotebookId(selectedNotebookExists ? connection.notebookId : (found[0]?.id ?? ""))
+          const selectedWritingNotebookExists = found.some(
+            (notebook) => notebook.id === connection.writingNotebookId,
+          )
+          setWritingNotebookId(
+            selectedWritingNotebookExists
+              ? (connection.writingNotebookId ?? "")
+              : (found.find((notebook) => notebook.name === "Writing Improve")?.id ?? ""),
+          )
           setConnectionStatus(found.length > 0 ? "connected" : "empty")
           if (found.length === 0) setFeedback("noNotebooks")
           else if (!selectedNotebookExists) setFeedback("notebookMissing")
@@ -143,6 +153,7 @@ export function SiyuanSection() {
     setConnectionStatus("idle")
     setNotebooks([])
     setNotebookId("")
+    setWritingNotebookId("")
     setFeedback(null)
   }
 
@@ -160,6 +171,7 @@ export function SiyuanSection() {
       })
       setNotebooks(found)
       setNotebookId(found[0]?.id ?? "")
+      setWritingNotebookId(found.find((notebook) => notebook.name === "Writing Improve")?.id ?? "")
       setConnectionStatus(found.length > 0 ? "connected" : "empty")
       if (found.length === 0) setFeedback("noNotebooks")
     } catch {
@@ -178,6 +190,7 @@ export function SiyuanSection() {
       endpoint: normalizedEndpoint,
       apiToken: apiToken.trim(),
       notebookId,
+      writingNotebookId: writingNotebookId || undefined,
       documentPath: documentPath.trim().startsWith("/")
         ? documentPath.trim()
         : `/${documentPath.trim()}`,
@@ -326,6 +339,29 @@ export function SiyuanSection() {
               </span>
             </label>
           </div>
+
+          <label className="mt-4 flex max-w-xl flex-col gap-1.5 text-sm font-medium">
+            {i18n.t("options.preference.siyuan.writingNotebook")}
+            <select
+              className="h-9 rounded-lg border border-input bg-background px-3 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+              value={writingNotebookId}
+              disabled={connectionStatus !== "connected" || notebooks.length === 0}
+              onChange={(event) => {
+                setWritingNotebookId(event.currentTarget.value)
+                setFeedback(null)
+              }}
+            >
+              <option value="">{i18n.t("options.preference.siyuan.writingNotebookAuto")}</option>
+              {notebooks.map((notebook) => (
+                <option key={notebook.id} value={notebook.id}>
+                  {notebook.name}
+                </option>
+              ))}
+            </select>
+            <span className="text-xs font-normal text-muted-foreground">
+              {i18n.t("options.preference.siyuan.writingNotebookHint")}
+            </span>
+          </label>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button
