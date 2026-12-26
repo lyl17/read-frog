@@ -121,17 +121,48 @@ describe("saveWritingImproveToSiyuan", () => {
         "think about + noun — 询问对某事的看法。\n例：What do you think about this plan?（你觉得这个计划怎么样？）",
     })
 
-    expect(savedMarkdown).toMatch(/^## \d{4}年\d{1,2}月\d{1,2}日 \d{2}:\d{2}/u)
-    expect(savedMarkdown).toContain("### 原文\nhow does Jensen think about CUDA?")
+    expect(savedMarkdown).toMatch(/^## ✍️ 写作记录 · \d{4}年\d{1,2}月\d{1,2}日 \d{2}:\d{2}/u)
+    expect(savedMarkdown).toContain("> 🎯 日常交流 · 科技问题")
+    expect(savedMarkdown).toContain("### 原文\n> how does Jensen think about CUDA?")
     expect(savedMarkdown).toContain(
-      "- **how does Jensen think cuda‘s future → how does Jensen think about CUDA's future**：think 后面要用 about。",
+      "1. **how does Jensen think cuda‘s future** → **how does Jensen think about CUDA's future**\n   - think 后面要用 about。",
     )
-    expect(savedMarkdown).toContain("- **ai codeing → AI coding**：coding 拼写错误。")
-    expect(savedMarkdown).toContain("### 润色版本\nHow does Jensen think about CUDA's future?")
+    expect(savedMarkdown).toContain("1. **ai codeing** → **AI coding**\n   - coding 拼写错误。")
+    expect(savedMarkdown).toContain("### 润色版本\n> How does Jensen think about CUDA's future?")
     expect(savedMarkdown).toContain("### 搭配与句式积累")
-    expect(savedMarkdown).toContain("think about \\+ noun")
+    expect(savedMarkdown).toContain(
+      "- **think about \\+ noun** — 询问对某事的看法。；例：What do you think about this plan?（你觉得这个计划怎么样？）",
+    )
     expect(savedMarkdown).not.toContain("&#x20;")
     expect(savedMarkdown).not.toContain('"type":"error"')
     expect(savedMarkdown).not.toContain("\\\n")
+  })
+
+  it("recovers a damaged first annotation key and formats each correction", async () => {
+    let savedMarkdown = ""
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const path = new URL(requestUrl(url)).pathname
+        const body = JSON.parse(init?.body as string) as Record<string, unknown>
+        const data =
+          path === "/api/query/sql"
+            ? [{ id: "existing-writing-doc" }]
+            : ((savedMarkdown = String(body.data)), [{ doOperations: [{ id: "entry-block-id" }] }])
+        return new Response(JSON.stringify({ code: 0, msg: "", data }), { status: 200 })
+      }),
+    )
+
+    await saveWritingImproveToSiyuan(connection, {
+      original: "Because AI will meet problems.",
+      annotations:
+        '[{\text": "meet problems", "fix": "face challenges", "type": "word-choice", "note": "常用搭配是 face challenges。"}]',
+      improved: "Because AI will face challenges.",
+    })
+
+    expect(savedMarkdown).toContain(
+      "1. **meet problems** → **face challenges**\n   - 常用搭配是 face challenges。",
+    )
+    expect(savedMarkdown).not.toContain("[{\\text")
   })
 })

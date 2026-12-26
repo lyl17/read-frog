@@ -309,29 +309,85 @@ function writingTextMarkdown(value: string) {
     .join("\n\n")
 }
 
-function writingAnnotationsMarkdown(value: string) {
+function parseWritingAnnotations(value: string): Array<Record<string, unknown>> | null {
   const cleaned = cleanWritingText(value)
-  try {
-    const parsed: unknown = JSON.parse(cleaned)
-    if (Array.isArray(parsed)) {
-      const items = parsed.flatMap((item) => {
-        if (typeof item !== "object" || item === null) return []
-        const text = "text" in item && typeof item.text === "string" ? item.text.trim() : ""
-        const fix = "fix" in item && typeof item.fix === "string" ? item.fix.trim() : ""
-        const note = "note" in item && typeof item.note === "string" ? item.note.trim() : ""
-        if (!text && !fix && !note) return []
-        const change = fix
-          ? markdownEscape(text || "原文") + " → " + markdownEscape(fix)
-          : markdownEscape(text || note)
-        const explanation = fix && note ? "：" + markdownEscape(note) : ""
-        return ["- **" + change + "**" + explanation]
-      })
-      if (items.length > 0) return items.join("\n")
+  const candidates = [
+    cleaned,
+    // Some model responses lose the opening quote or turn `\\t` into a tab
+    // at the start of the first `text` key. Recover that common JSON defect.
+    cleaned.replace(/\s+/gu, " ").replace(/([{,]\s*)ext"\s*:/gu, '$1"text":'),
+  ]
+
+  for (const candidate of candidates) {
+    try {
+      const parsed: unknown = JSON.parse(candidate)
+      if (
+        Array.isArray(parsed) &&
+        parsed.every((item) => typeof item === "object" && item !== null && !Array.isArray(item))
+      ) {
+        return parsed as Array<Record<string, unknown>>
+      }
+    } catch {
+      // Try the next representation; unparsed model text is handled below.
     }
-  } catch {
-    // Plain text annotations remain readable when an action does not return JSON.
   }
-  return writingTextMarkdown(cleaned)
+  return null
+}
+
+function writingAnnotationsMarkdown(value: string) {
+  const parsed = parseWritingAnnotations(value)
+  if (parsed) {
+    const items = parsed.flatMap((item) => {
+      const text = typeof item.text === "string" ? item.text.trim() : ""
+      const fix = typeof item.fix === "string" ? item.fix.trim() : ""
+      const note = typeof item.note === "string" ? item.note.trim() : ""
+      if (!text && !fix && !note) return []
+
+      const change = fix
+        ? "**" + markdownEscape(text || "原文") + "** → **" + markdownEscape(fix) + "**"
+        : text
+          ? "**" + markdownEscape(text) + "**"
+          : ""
+      const explanation = note ? "\n   - " + markdownEscape(note) : ""
+      return ["1. " + (change || markdownEscape(note)) + explanation]
+    })
+    return items.join("\n")
+  }
+  return writingTextMarkdown(value)
+}
+
+function writingQuoteMarkdown(value: string) {
+  return cleanWritingText(value)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => "> " + markdownEscape(line))
+    .join("\n")
+}
+
+function writingLearningMarkdown(value: string) {
+  const lines = cleanWritingText(value)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .reduce<string[]>((items, line) => {
+      if (/^(?:例|例句|example)\s*[：:]/iu.test(line) && items.length > 0) {
+        items[items.length - 1] += "；" + line
+      } else {
+        items.push(line)
+      }
+      return items
+    }, [])
+
+  return lines
+    .map((line) => {
+      const separator = line.search(/\s+[—–]\s+/u)
+      if (separator < 0) return "- " + markdownEscape(line)
+      const pattern = line.slice(0, separator).trim()
+      const detail = line.slice(separator).trim()
+      return "- **" + markdownEscape(pattern) + "** " + markdownEscape(detail)
+    })
+    .join("\n")
 }
 
 function writingImproveTimestamp(date: Date) {
@@ -350,16 +406,19 @@ function writingImproveTimestamp(date: Date) {
 }
 
 function writingImproveMarkdown(entry: SiyuanWritingImproveEntry) {
-  const lines = ["## " + writingImproveTimestamp(new Date())]
-  if (entry.original.trim()) lines.push("### 原文\n" + writingTextMarkdown(entry.original))
-  if (entry.setting?.trim()) lines.push("### 写作目标\n" + writingTextMarkdown(entry.setting))
+  const lines = ["## ✍️ 写作记录 · " + writingImproveTimestamp(new Date())]
+  if (entry.setting?.trim()) lines.push("> 🎯 " + writingTextMarkdown(entry.setting))
+  if (entry.original.trim()) lines.push("### 原文\n" + writingQuoteMarkdown(entry.original))
   if (entry.annotations?.trim()) {
-    lines.push("### 修改说明\n" + writingAnnotationsMarkdown(entry.annotations))
+    const annotations = writingAnnotationsMarkdown(entry.annotations)
+    if (annotations) lines.push("### 修改讲解\n" + annotations)
   }
-  if (entry.improved.trim()) lines.push("### 润色版本\n" + writingTextMarkdown(entry.improved))
-  if (entry.summary?.trim()) lines.push("### 总结\n" + writingTextMarkdown(entry.summary))
+  if (entry.improved.trim()) {
+    lines.push("### 润色版本\n" + writingQuoteMarkdown(entry.improved))
+  }
+  if (entry.summary?.trim()) lines.push("### 一句话总结\n" + writingTextMarkdown(entry.summary))
   if (entry.learningNotes?.trim()) {
-    lines.push("### 搭配与句式积累\n" + writingTextMarkdown(entry.learningNotes))
+    lines.push("### 搭配与句式积累\n" + writingLearningMarkdown(entry.learningNotes))
   }
   if (entry.sourceTitle || entry.sourceUrl) {
     const source = entry.sourceTitle ? markdownEscape(entry.sourceTitle) : "原文页面"
