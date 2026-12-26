@@ -310,17 +310,34 @@ export async function saveWritingImproveToSiyuan(
   if (!entry.original.trim() && !entry.improved.trim()) throw new Error("Writing result is empty")
   const notebookId = connection.writingNotebookId || connection.notebookId
   const documentPath = normalizeDocumentPath(connection.writingDocumentPath || "/Writing Improve")
-  const rows = await request<Array<{ id: string }>>(connection, "/api/query/sql", {
-    stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='d' LIMIT 1`,
-  })
-  const docId =
-    rows[0]?.id ??
-    (await request<string>(connection, "/api/filetree/createDocWithMd", {
-      notebook: notebookId,
-      path: documentPath,
-      markdown: "# Writing Improve",
-    }))
-  await appendMarkdown(connection, docId, writingImproveMarkdown(entry))
+  let docId: string
+  try {
+    const rows = await request<Array<{ id: string }>>(connection, "/api/query/sql", {
+      stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='d' LIMIT 1`,
+    })
+    docId =
+      rows[0]?.id ??
+      (await request<string>(connection, "/api/filetree/createDocWithMd", {
+        notebook: notebookId,
+        path: documentPath,
+        markdown: "# Writing Improve",
+      }))
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    throw new Error(
+      `Could not find or create ${documentPath} in the selected SiYuan notebook: ${detail}`,
+      { cause: error },
+    )
+  }
+
+  try {
+    await appendMarkdown(connection, docId, writingImproveMarkdown(entry))
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    throw new Error(`Found ${documentPath}, but could not write the result: ${detail}`, {
+      cause: error,
+    })
+  }
 }
 
 async function tagTermBlocks(connection: SiyuanConnection, ids: string[], key: string) {

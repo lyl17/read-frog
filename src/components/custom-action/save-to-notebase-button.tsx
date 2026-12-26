@@ -71,17 +71,11 @@ export function SaveToNotebaseButton({
           })
           onSave?.("saved")
         })
-        .catch(() => {
-          const toastId = toastManager.add({
+        .catch((error: unknown) => {
+          toastManager.add({
             type: "error",
             title: i18n.t("action.saveWritingImproveToSiyuanFailed"),
-            actionProps: {
-              children: i18n.t("action.saveToSiyuanConfigure"),
-              onClick: () => {
-                toastManager.close(toastId)
-                void sendMessage("openOptionsPage", { route: "/preference" })
-              },
-            },
+            description: error instanceof Error ? error.message : String(error),
           })
           onSave?.("failed")
         })
