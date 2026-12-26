@@ -15,6 +15,10 @@ import {
   isDictionaryNoteAction,
   mapDictionaryNoteToSiyuan,
 } from "@/utils/siyuan/map-dictionary-note"
+import {
+  isWritingImproveAction,
+  mapWritingImproveNoteToSiyuan,
+} from "@/utils/siyuan/map-writing-improve-note"
 import { cn } from "@/utils/styles/utils"
 import { useSaveToNotebase } from "./use-save-to-notebase"
 
@@ -40,6 +44,8 @@ export function SaveToNotebaseButton({
 }) {
   const [isSavingToSiyuan, setIsSavingToSiyuan] = useState(false)
   const isDictionaryAction = isDictionaryNoteAction(action)
+  const isWritingAction = isWritingImproveAction(action)
+  const isSiyuanAction = isDictionaryAction || isWritingAction
   const connection = sanitizeCustomActionNotebaseConnection(
     action.notebaseConnection,
     action.outputSchema,
@@ -49,6 +55,37 @@ export function SaveToNotebaseButton({
 
   const handleClick = () => {
     if (!result) {
+      return
+    }
+
+    if (isWritingAction) {
+      setIsSavingToSiyuan(true)
+      void sendMessage(
+        "saveWritingImproveToSiyuan",
+        mapWritingImproveNoteToSiyuan(action, result, getNoteOrigin?.() ?? null),
+      )
+        .then(() => {
+          toastManager.add({
+            type: "success",
+            title: i18n.t("action.saveWritingImproveToSiyuanDone"),
+          })
+          onSave?.("saved")
+        })
+        .catch(() => {
+          const toastId = toastManager.add({
+            type: "error",
+            title: i18n.t("action.saveWritingImproveToSiyuanFailed"),
+            actionProps: {
+              children: i18n.t("action.saveToSiyuanConfigure"),
+              onClick: () => {
+                toastManager.close(toastId)
+                void sendMessage("openOptionsPage", { route: "/preference" })
+              },
+            },
+          })
+          onSave?.("failed")
+        })
+        .finally(() => setIsSavingToSiyuan(false))
       return
     }
 
@@ -92,7 +129,7 @@ export function SaveToNotebaseButton({
     )
   }
 
-  const isDisabled = isDictionaryAction
+  const isDisabled = isSiyuanAction
     ? isRunning || failed || !result || isSavingToSiyuan
     : connection
       ? isSessionPending ||
@@ -102,10 +139,12 @@ export function SaveToNotebaseButton({
         (isAuthenticated && !hasCurrentAccount) ||
         isSaving
       : isSessionPending || isRunning || failed || !result
-  const label = isDictionaryAction
+  const label = isSiyuanAction
     ? isSavingToSiyuan
       ? i18n.t("action.saveToSiyuanSaving")
-      : i18n.t("action.saveToSiyuan")
+      : isWritingAction
+        ? i18n.t("action.saveWritingImproveToSiyuan")
+        : i18n.t("action.saveToSiyuan")
     : connection && isSaving
       ? i18n.t("action.saveToNotebaseSaving")
       : i18n.t("action.saveToNotebase")

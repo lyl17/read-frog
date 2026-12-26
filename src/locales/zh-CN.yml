@@ -2003,6 +2003,9 @@ action:
   saveToSiyuanCardFailed: 词条已保存，但自动制卡失败；请在思源中手动快速制卡后重试
   saveToSiyuanFailed: 保存到思源失败，请检查连接设置
   saveToSiyuanConfigure: 打开设置
+  saveWritingImproveToSiyuan: 保存到思源
+  saveWritingImproveToSiyuanDone: 写作润色结果已保存到思源的「Writing Improve」笔记本
+  saveWritingImproveToSiyuanFailed: 保存写作润色结果到思源失败，请检查连接设置
   saveToNotebaseSaving: 保存中...
   saveToNotebaseSuccess: 已保存到笔记库
   saveToNotebaseFailed: 保存到笔记库失败

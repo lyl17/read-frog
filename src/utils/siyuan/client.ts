@@ -6,6 +6,7 @@ export interface SiyuanConnection {
   apiToken: string
   notebookId: string
   documentPath: string
+  writingNotebookId?: string
 }
 
 export const SIYUAN_CONNECTION_STORAGE_KEY = "readFrogSiyuanConnection"
@@ -26,6 +27,16 @@ export interface SiyuanVocabularyEntry {
   sentenceTranslation?: string
   memoryTips?: string
   difficulty?: string
+  sourceTitle?: string
+  sourceUrl?: string
+}
+
+export interface SiyuanWritingImproveEntry {
+  original: string
+  setting?: string
+  annotations?: string
+  improved: string
+  summary?: string
   sourceTitle?: string
   sourceUrl?: string
 }
@@ -71,6 +82,23 @@ export async function listSiyuanNotebooks(
     "/api/notebook/lsNotebooks",
   )
   return data.notebooks.filter((notebook) => !notebook.closed)
+}
+
+async function getOrCreateWritingNotebook(connection: SiyuanConnection) {
+  if (connection.writingNotebookId) return connection.writingNotebookId
+
+  const notebooks = await listSiyuanNotebooks(connection)
+  const notebook =
+    notebooks.find((item) => item.name === "Writing Improve") ??
+    (
+      await request<{ notebook: SiyuanNotebook }>(connection, "/api/notebook/createNotebook", {
+        name: "Writing Improve",
+      })
+    ).notebook
+
+  connection.writingNotebookId = notebook.id
+  await storage.setItem(`local:${SIYUAN_CONNECTION_STORAGE_KEY}`, connection)
+  return notebook.id
 }
 
 function sqlQuote(value: string) {
@@ -264,6 +292,52 @@ async function appendMarkdown(connection: SiyuanConnection, parentID: string, ma
     .flatMap((operation) => (operation.id ? [operation.id] : []))
   if (ids.length === 0) throw new Error("SiYuan did not return the inserted block ID")
   return ids
+}
+
+function writingImproveMarkdown(entry: SiyuanWritingImproveEntry) {
+  const preserveLines = (value: string) =>
+    value
+      .trim()
+      .split(/\r?\n/u)
+      .map((line) => markdownEscape(line))
+      .join("  \n")
+  const lines = [`### ${new Date().toLocaleString()}`]
+  if (entry.original.trim()) lines.push(`**原文**\n${preserveLines(entry.original)}`)
+  if (entry.setting?.trim()) lines.push(`**写作目标**\n${preserveLines(entry.setting)}`)
+  if (entry.annotations?.trim()) lines.push(`**修改说明**\n${preserveLines(entry.annotations)}`)
+  if (entry.improved.trim()) lines.push(`**润色版本**\n${preserveLines(entry.improved)}`)
+  if (entry.summary?.trim()) lines.push(`**总结**\n${preserveLines(entry.summary)}`)
+  if (entry.sourceTitle || entry.sourceUrl) {
+    const source = entry.sourceTitle ? markdownEscape(entry.sourceTitle) : "原文页面"
+    const url = entry.sourceUrl?.trim()
+    lines.push(
+      url
+        ? `[来源：${source}](<${url.replaceAll(" ", "%20").replaceAll(">", "%3E")}>)`
+        : `**来源**\n${source}`,
+    )
+  }
+  return lines.join("\n\n")
+}
+
+export async function saveWritingImproveToSiyuan(
+  connection: SiyuanConnection,
+  entry: SiyuanWritingImproveEntry,
+) {
+  if (!entry.original.trim() && !entry.improved.trim()) throw new Error("Writing result is empty")
+  const notebookId = await getOrCreateWritingNotebook(connection)
+  const writingConnection = { ...connection, notebookId }
+  const documentPath = "/Writing Improve"
+  const rows = await request<Array<{ id: string }>>(writingConnection, "/api/query/sql", {
+    stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='d' LIMIT 1`,
+  })
+  const docId =
+    rows[0]?.id ??
+    (await request<string>(writingConnection, "/api/filetree/createDocWithMd", {
+      notebook: notebookId,
+      path: documentPath,
+      markdown: "# Writing Improve",
+    }))
+  await appendMarkdown(writingConnection, docId, writingImproveMarkdown(entry))
 }
 
 async function tagTermBlocks(connection: SiyuanConnection, ids: string[], key: string) {

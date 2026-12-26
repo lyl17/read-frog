@@ -2140,6 +2140,9 @@ action:
   saveToSiyuanCardFailed: Word saved, but automatic flashcard creation failed. Create it manually in SiYuan, then retry.
   saveToSiyuanFailed: Couldn't save to SiYuan. Check its connection settings.
   saveToSiyuanConfigure: Open settings
+  saveWritingImproveToSiyuan: Save to SiYuan
+  saveWritingImproveToSiyuanDone: Writing improvement saved to the “Writing Improve” SiYuan notebook
+  saveWritingImproveToSiyuanFailed: Couldn't save the writing improvement to SiYuan. Check its connection settings.
   saveToNotebaseSaving: Saving...
   saveToNotebaseSuccess: Saved to Notebase
   saveToNotebaseFailed: Failed to save to Notebase

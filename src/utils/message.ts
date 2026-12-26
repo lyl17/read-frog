@@ -44,7 +44,12 @@ import type { PdfReadFailure } from "@/utils/pdf-reader-handoff/read-pdf"
 import type { PromptableProviderRef, SerializableProviderRef } from "@/utils/providers/provider-ref"
 import type { EdgeTTSVoice } from "@/utils/server/edge-tts/types"
 import type { SiteIntroId } from "@/utils/site-intro/registry"
-import type { SiyuanConnection, SiyuanNotebook, SiyuanVocabularyEntry } from "@/utils/siyuan/client"
+import type {
+  SiyuanConnection,
+  SiyuanNotebook,
+  SiyuanVocabularyEntry,
+  SiyuanWritingImproveEntry,
+} from "@/utils/siyuan/client"
 import { defineExtensionMessaging } from "@webext-core/messaging"
 
 interface ProtocolMap {
@@ -53,6 +58,7 @@ interface ProtocolMap {
   saveVocabularyToSiyuan: (
     data: SiyuanVocabularyEntry,
   ) => "created" | "already_saved" | "card_failed"
+  saveWritingImproveToSiyuan: (data: SiyuanWritingImproveEntry) => void
   // navigation
   openPage: (data: { url: string; active?: boolean }) => void
   openOptionsPage: (data?: { route?: `/${string}` }) => void

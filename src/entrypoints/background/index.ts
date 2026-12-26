@@ -1,5 +1,6 @@
 import "@/utils/zod-config"
 import type { Config, UiLanguage } from "@/types/config/config"
+import type { SiyuanConnection } from "@/utils/siyuan/client"
 import { browser, defineBackground, storage } from "#imports"
 import { env } from "@/env"
 import { storageAdapter } from "@/utils/atoms/storage-adapter"
@@ -13,13 +14,13 @@ import { onMessage } from "@/utils/message"
 import { openOptionsPage } from "@/utils/navigation"
 import { SessionCacheGroupRegistry } from "@/utils/session-cache/session-cache-group-registry"
 import { isSidePanelEnabled } from "@/utils/side-panel"
+import { ensureRemoteSiteRulesLoaded } from "@/utils/site-rules/active"
 import {
   listSiyuanNotebooks,
   saveVocabularyToSiyuan,
+  saveWritingImproveToSiyuan,
   SIYUAN_CONNECTION_STORAGE_KEY,
 } from "@/utils/siyuan/client"
-import type { SiyuanConnection } from "@/utils/siyuan/client"
-import { ensureRemoteSiteRulesLoaded } from "@/utils/site-rules/active"
 import { runAiSegmentSubtitles } from "./ai-segmentation"
 import { dispatchBackgroundStreamPort } from "./background-stream"
 import { initializeActionIcons, registerActionIconListeners } from "./browser-action-icon"
@@ -115,6 +116,15 @@ export default defineBackground({
         throw new Error("Configure the SiYuan connection in Read Frog settings first")
       }
       return await saveVocabularyToSiyuan(connection, message.data)
+    })
+    onMessage("saveWritingImproveToSiyuan", async (message) => {
+      const connection = await storage.getItem<SiyuanConnection>(
+        `local:${SIYUAN_CONNECTION_STORAGE_KEY}`,
+      )
+      if (!connection?.endpoint || !connection.apiToken || !connection.notebookId) {
+        throw new Error("Configure the SiYuan connection in Read Frog settings first")
+      }
+      return await saveWritingImproveToSiyuan(connection, message.data)
     })
 
     onMessage("openPage", async (message) => {
