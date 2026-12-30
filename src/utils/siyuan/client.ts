@@ -257,7 +257,7 @@ async function findTermBlocks(connection: SiyuanConnection, key: string, term: s
     connection,
     "/api/query/sql",
     {
-      stmt: `SELECT id, content, ial FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='h'`,
+      stmt: `SELECT id, content, ial FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='h' LIMIT 2147483647`,
     },
   )
   const normalizedTerm = normalizeTerm(term)
@@ -276,7 +276,7 @@ function normalizeDocumentPath(value: string) {
 async function findVocabularyHeadingIds(connection: SiyuanConnection) {
   const documentPath = normalizeDocumentPath(connection.documentPath)
   const rows = await request<Array<{ id: string }>>(connection, "/api/query/sql", {
-    stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='h' AND ial LIKE '%${VOCABULARY_KEY_ATTR}=%'`,
+    stmt: `SELECT id FROM blocks WHERE box='${sqlQuote(connection.notebookId)}' AND hpath='${sqlQuote(documentPath)}' AND type='h' AND ial LIKE '%${VOCABULARY_KEY_ATTR}=%' LIMIT 2147483647`,
   })
   return rows.map((row) => row.id)
 }

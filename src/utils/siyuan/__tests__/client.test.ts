@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { saveWritingImproveToSiyuan } from "../client"
+import { saveVocabularyToSiyuan, saveWritingImproveToSiyuan } from "../client"
 
 const connection = {
   endpoint: "http://127.0.0.1:6806",
@@ -16,6 +16,26 @@ function requestUrl(value: string | URL | Request) {
 }
 
 afterEach(() => vi.unstubAllGlobals())
+
+describe("vocabulary duplicate detection", () => {
+  it("finds words after the first 64 headings and avoids writing duplicates", async () => {
+    const headings = Array.from({ length: 80 }, (_, i) => ({
+      id: `heading-${i}`,
+      content: i === 79 ? "Numbing" : `word-${i}`,
+      ial: null,
+    }))
+    const fetchMock = vi.fn<typeof fetch>(async (_url, init) => {
+      const body = JSON.parse(init?.body as string) as { stmt?: string }
+      const data = body.stmt?.includes("LIMIT 2147483647") ? headings : headings.slice(0, 64)
+      return new Response(JSON.stringify({ code: 0, msg: "", data }), { status: 200 })
+    })
+    vi.stubGlobal("fetch", fetchMock)
+    await expect(saveVocabularyToSiyuan(connection, { term: "  numbing  " })).resolves.toBe(
+      "already_saved",
+    )
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
 
 describe("saveWritingImproveToSiyuan", () => {
   it("uses the selected writing notebook and creates the configured document before appending", async () => {
